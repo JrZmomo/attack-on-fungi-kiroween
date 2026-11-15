@@ -59,27 +59,42 @@ export default function Home() {
     return () => window.clearInterval(id);
   }, [screen]);
 
-  // Release audio when the page unmounts.
+  // Start music as soon as the app opens. Browsers usually block audio until the
+  // first user interaction, so fall back to starting on the first tap or key press.
   useEffect(() => {
+    const audio = new Audio(MUSIC_SRC);
+    audio.loop = true;
+    audio.volume = 0.25;
+    audioRef.current = audio;
+
+    const unlock = () => {
+      removeUnlock();
+      if (audioRef.current === audio && audio.paused) audio.play().catch(() => {});
+    };
+    const removeUnlock = () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+
+    audio.play().catch(() => {
+      window.addEventListener("pointerdown", unlock);
+      window.addEventListener("keydown", unlock);
+    });
+
+    // Release audio when the page unmounts.
     return () => {
-      audioRef.current?.pause();
+      removeUnlock();
+      audio.pause();
       audioRef.current = null;
     };
   }, []);
 
+  /** Plays the music if it is not already playing (does not restart it). */
   const startMusic = useCallback(() => {
-    if (!audioRef.current) {
-      const audio = new Audio(MUSIC_SRC);
-      audio.loop = true;
-      audio.volume = 0.25;
-      audioRef.current = audio;
-    }
     const audio = audioRef.current;
-    audio.muted = muted;
-    audio.currentTime = 0;
-    // Called from a click handler, so autoplay policies allow it; ignore rejections anyway.
+    if (!audio || !audio.paused) return;
     audio.play().catch(() => {});
-  }, [muted]);
+  }, []);
 
   const stopMusic = useCallback(() => {
     const audio = audioRef.current;
@@ -142,7 +157,9 @@ export default function Home() {
         <div className="hills" />
       </div>
 
-      {screen === "start" && <StartScreen onStart={openInstructions} />}
+      {screen === "start" && (
+        <StartScreen muted={muted} onToggleMute={toggleMute} onStart={openInstructions} />
+      )}
 
       {(screen === "instructions" || screen === "game") && (
         <GameScreen
@@ -163,9 +180,22 @@ export default function Home() {
   );
 }
 
-function StartScreen({ onStart }: { onStart: () => void }) {
+interface StartScreenProps {
+  muted: boolean;
+  onToggleMute: () => void;
+  onStart: () => void;
+}
+
+function StartScreen({ muted, onToggleMute, onStart }: StartScreenProps) {
   return (
     <section className="screen start">
+      <button
+        className="btn icon corner"
+        onClick={onToggleMute}
+        aria-label={muted ? "Unmute music" : "Mute music"}
+      >
+        {muted ? <SpeakerOff /> : <SpeakerOn />}
+      </button>
       <h1 className="title">
         Attack on Fungi
         <span>Nightfall</span>

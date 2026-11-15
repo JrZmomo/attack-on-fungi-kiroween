@@ -157,6 +157,13 @@ img {
   box-shadow: 0 3px 0 var(--ink);
 }
 
+.btn.icon.corner {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+}
+
 .btn.icon:hover {
   background: #5a4889;
 }
