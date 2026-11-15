@@ -151,7 +151,7 @@ export default function Home() {
 
   return (
     <main className="scene">
-      {screen !== "start" && <Backdrop />}
+      {screen === "results" && <Backdrop />}
 
       {screen === "start" && (
         <StartScreen muted={muted} onToggleMute={toggleMute} onStart={openInstructions} />
@@ -242,12 +242,6 @@ function Instructions({ onDismiss }: { onDismiss: () => void }) {
   );
 }
 
-/** Small fixed per-tile offsets (in % of a tile) so mushrooms don't sit on a rigid grid. */
-const JITTER = Array.from({ length: TILE_COUNT }, (_, i) => ({
-  dx: ((i * 37) % 7) - 3,
-  dy: ((i * 53) % 5) - 2,
-}));
-
 interface GameScreenProps {
   game: GameState;
   elapsed: number;
@@ -282,10 +276,7 @@ function GameScreen({ game, elapsed, muted, onToggleMute, onTileClick, children 
         <MuteButton muted={muted} onToggle={onToggleMute} />
       </header>
 
-      <div className="field">
-        <div className="land" aria-hidden="true" />
-        <span className="lantern" aria-hidden="true" style={{ "--x": "-4%", "--y": "96%" } as React.CSSProperties} />
-        <span className="lantern" aria-hidden="true" style={{ "--x": "103%", "--y": "8%" } as React.CSSProperties} />
+      <div className="ground">
         <div className="garden">
           {game.tiles.map((tile, i) => {
             const growable = tile.stage !== null && tile.stage < 3;
@@ -294,7 +285,6 @@ function GameScreen({ game, elapsed, muted, onToggleMute, onTileClick, children 
                 key={i}
                 className={`tile${growable ? " growable" : ""}`}
                 data-stage={tile.stage ?? undefined}
-                style={{ "--dx": `${JITTER[i].dx}%`, "--dy": `${JITTER[i].dy}%` } as React.CSSProperties}
                 onClick={() => onTileClick(i)}
                 disabled={!growable}
                 aria-label={tile.stage === null ? "Empty land" : `${tile.species} stage ${tile.stage + 1} of 4`}
