@@ -151,7 +151,7 @@ export default function Home() {
 
   return (
     <main className="scene">
-      <Backdrop />
+      {screen !== "start" && <Backdrop />}
 
       {screen === "start" && (
         <StartScreen muted={muted} onToggleMute={toggleMute} onStart={openInstructions} />
@@ -201,15 +201,6 @@ function MuteButton({ muted, onToggle, className = "" }: { muted: boolean; onTog
   );
 }
 
-/** Start-screen mushrooms placed in the meadow: x/y in % of the meadow, s = relative size. */
-const MEADOW: { species: Species; x: number; y: number; s: number; depth: "back" | "front" }[] = [
-  { species: "sleepy-tall", x: 14, y: 30, s: 12, depth: "back" },
-  { species: "cheerful-cluster", x: 86, y: 28, s: 11, depth: "back" },
-  { species: "shelf-fungus", x: 29, y: 9, s: 16, depth: "front" },
-  { species: "puffball", x: 72, y: 8, s: 15, depth: "front" },
-  { species: "spotted-cap", x: 51, y: 2, s: 18, depth: "front" },
-];
-
 interface StartScreenProps {
   muted: boolean;
   onToggleMute: () => void;
@@ -217,16 +208,6 @@ interface StartScreenProps {
 }
 
 function StartScreen({ muted, onToggleMute, onStart }: StartScreenProps) {
-  const shroom = (m: (typeof MEADOW)[number]) => (
-    <div
-      key={m.species}
-      className={`meadow-shroom ${m.depth}`}
-      style={{ "--x": `${m.x}%`, "--y": `${m.y}%`, "--s": m.s } as React.CSSProperties}
-    >
-      <img src={mushroomSrc(m.species, 3)} alt="" draggable={false} />
-    </div>
-  );
-
   return (
     <section className="screen start">
       <MuteButton muted={muted} onToggle={onToggleMute} className="corner" />
@@ -240,16 +221,6 @@ function StartScreen({ muted, onToggleMute, onStart }: StartScreenProps) {
         <button className="btn" onClick={onStart}>
           Start Game
         </button>
-      </div>
-
-      <div className="meadow" aria-hidden="true">
-        <div className="bank back" />
-        {MEADOW.filter((m) => m.depth === "back").map(shroom)}
-        <div className="fog meadow-fog" />
-        <div className="bank front" />
-        <div className="glow" style={{ "--x": "40%", "--y": "18%" } as React.CSSProperties} />
-        <div className="glow" style={{ "--x": "62%", "--y": "12%" } as React.CSSProperties} />
-        {MEADOW.filter((m) => m.depth === "front").map(shroom)}
       </div>
     </section>
   );
