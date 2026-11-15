@@ -42,6 +42,7 @@ lib/game.ts       Pure game logic (board, growth, spreading, combos, victory)
 lib/assets.ts     Mushroom and event asset paths
 public/assets/    Mushroom and event artwork
 public/audio/     Background music
+scripts/normalize-sprites.mjs  One-off script that re-centres the mushroom PNGs from the asset pack
 ```
 
 ## Deployment
