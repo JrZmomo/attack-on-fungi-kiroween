@@ -9,8 +9,8 @@ A single-player Halloween browser game. Grow mushrooms, spread spores, and fill 
 ## Gameplay
 
 - The garden starts with a single spore. Click a mushroom to grow it one stage: spore → bud → young → mature.
-- When a mushroom matures, it spreads spores to its empty neighbours (up, down, left, right).
-- Three matching mature mushrooms in a horizontal or vertical row summon a Halloween visitor:
+- When a mushroom matures, it spreads 1–4 spores into random empty neighbouring cells, including diagonals.
+- Two matching mature mushrooms side by side (horizontally or vertically) summon a Halloween visitor. Each pair counts once:
 
   | Mushroom         | Event        |
   | ---------------- | ------------ |

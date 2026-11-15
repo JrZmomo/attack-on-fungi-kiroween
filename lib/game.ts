@@ -11,12 +11,11 @@ export interface Tile {
 }
 
 export interface Combo {
-  /** Unique key of the three-tile line, e.g. "h:4-5-6". */
+  /** Unique key of the adjacent pair, e.g. "h:4-5" or "v:4-8". */
   key: string;
   species: Species;
-  /** Tile indices in the line, in order. */
-  tiles: [number, number, number];
-  direction: "h" | "v";
+  /** The two adjacent tile indices. */
+  tiles: [number, number];
 }
 
 export interface GameState {
@@ -28,71 +27,95 @@ export interface GameState {
 
 const rand = (n: number) => Math.floor(Math.random() * n);
 
-/** All 16 possible three-in-a-row lines on a 4x4 board (8 horizontal + 8 vertical). */
-export const LINES: Omit<Combo, "species">[] = (() => {
-  const lines: Omit<Combo, "species">[] = [];
+function shuffle<T>(items: T[]): T[] {
+  const a = items.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = rand(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** All 24 horizontally or vertically adjacent pairs on a 4x4 board. */
+export const PAIRS: Omit<Combo, "species">[] = (() => {
+  const pairs: Omit<Combo, "species">[] = [];
   for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c <= SIZE - 3; c++) {
-      const t: [number, number, number] = [r * SIZE + c, r * SIZE + c + 1, r * SIZE + c + 2];
-      lines.push({ key: `h:${t.join("-")}`, tiles: t, direction: "h" });
+    for (let c = 0; c < SIZE; c++) {
+      const i = r * SIZE + c;
+      if (c < SIZE - 1) pairs.push({ key: `h:${i}-${i + 1}`, tiles: [i, i + 1] });
+      if (r < SIZE - 1) pairs.push({ key: `v:${i}-${i + SIZE}`, tiles: [i, i + SIZE] });
     }
   }
-  for (let c = 0; c < SIZE; c++) {
-    for (let r = 0; r <= SIZE - 3; r++) {
-      const t: [number, number, number] = [r * SIZE + c, (r + 1) * SIZE + c, (r + 2) * SIZE + c];
-      lines.push({ key: `v:${t.join("-")}`, tiles: t, direction: "v" });
-    }
-  }
-  return lines;
+  return pairs;
 })();
 
-/** Random species everywhere, one guaranteed matching triple, one random starting spore. */
+/** Random species everywhere, one guaranteed matching adjacent pair, one random starting spore. */
 export function createGame(): GameState {
   const tiles: Tile[] = Array.from({ length: TILE_COUNT }, () => ({
     species: SPECIES[rand(SPECIES.length)],
     stage: null,
   }));
 
-  const line = LINES[rand(LINES.length)];
+  const pair = PAIRS[rand(PAIRS.length)];
   const species = SPECIES[rand(SPECIES.length)];
-  for (const i of line.tiles) tiles[i].species = species;
+  for (const i of pair.tiles) tiles[i].species = species;
 
   tiles[rand(TILE_COUNT)].stage = 0;
 
   return { tiles, comboKeys: [], combos: [] };
 }
 
+/** Neighbours in all 8 directions (orthogonal and diagonal). */
 export function neighbors(index: number): number[] {
   const r = Math.floor(index / SIZE);
   const c = index % SIZE;
   const out: number[] = [];
-  if (r > 0) out.push(index - SIZE);
-  if (r < SIZE - 1) out.push(index + SIZE);
-  if (c > 0) out.push(index - 1);
-  if (c < SIZE - 1) out.push(index + 1);
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (dr === 0 && dc === 0) continue;
+      const nr = r + dr;
+      const nc = c + dc;
+      if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) out.push(nr * SIZE + nc);
+    }
+  }
   return out;
 }
 
-/** Place stage-0 spores on empty orthogonal neighbours. Never overwrites existing mushrooms. */
+/** Place 1-4 stage-0 spores on random empty neighbours. Never overwrites existing mushrooms. */
 export function spreadSpores(tiles: Tile[], index: number): Tile[] {
+  const empty = neighbors(index).filter((n) => tiles[n].stage === null);
+  const count = 1 + rand(4);
   const next = tiles.slice();
-  for (const n of neighbors(index)) {
-    if (next[n].stage === null) next[n] = { ...next[n], stage: 0 };
-  }
+  for (const n of shuffle(empty).slice(0, count)) next[n] = { ...next[n], stage: 0 };
   return next;
 }
 
-/** Lines through `index` that are fully mature, single-species, and not yet triggered. */
+/**
+ * Random spreading can leave empty land that no remaining mushroom will ever
+ * reach. If nothing is left to grow but land is still empty, sprout one spore
+ * next to an existing mushroom so the garden can always be completed.
+ */
+function ensureProgress(tiles: Tile[]): Tile[] {
+  const canGrow = tiles.some((t) => t.stage !== null && t.stage < 3);
+  if (canGrow) return tiles;
+  const candidates = tiles
+    .map((t, i) => i)
+    .filter((i) => tiles[i].stage === null && neighbors(i).some((n) => tiles[n].stage !== null));
+  if (candidates.length === 0) return tiles;
+  const next = tiles.slice();
+  const i = candidates[rand(candidates.length)];
+  next[i] = { ...next[i], stage: 0 };
+  return next;
+}
+
+/** Adjacent pairs touching `index` that are both mature, same species, and not yet triggered. */
 export function findNewCombos(tiles: Tile[], index: number, triggered: string[]): Combo[] {
   const found: Combo[] = [];
-  for (const line of LINES) {
-    if (!line.tiles.includes(index) || triggered.includes(line.key)) continue;
-    const [a, b, c] = line.tiles.map((i) => tiles[i]);
-    if (
-      a.stage === 3 && b.stage === 3 && c.stage === 3 &&
-      a.species === b.species && b.species === c.species
-    ) {
-      found.push({ ...line, species: a.species });
+  for (const pair of PAIRS) {
+    if (!pair.tiles.includes(index) || triggered.includes(pair.key)) continue;
+    const [a, b] = pair.tiles.map((i) => tiles[i]);
+    if (a.stage === 3 && b.stage === 3 && a.species === b.species) {
+      found.push({ ...pair, species: a.species });
     }
   }
   return found;
@@ -121,7 +144,7 @@ export function growTile(state: GameState, index: number): GameState {
 
   if (stage !== 3) return { ...state, tiles };
 
-  tiles = spreadSpores(tiles, index);
+  tiles = ensureProgress(spreadSpores(tiles, index));
   const newCombos = findNewCombos(tiles, index, state.comboKeys);
   return {
     tiles,

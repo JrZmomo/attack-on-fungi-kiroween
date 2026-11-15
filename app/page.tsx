@@ -24,6 +24,36 @@ function formatTime(ms: number): string {
   return `${minutes}:${seconds.toString().padStart(2, "0")}.${tenths}`;
 }
 
+/** Event position, as a percentage of the screen. */
+interface Spot {
+  x: number;
+  y: number;
+}
+
+/**
+ * Pick a random on-screen spot for a Halloween event, trying to keep it off the
+ * planting area and away from earlier events so mushrooms stay visible.
+ */
+function pickSpot(garden: DOMRect | undefined, taken: Spot[]): Spot {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const size = Math.min(Math.max(80, Math.min(w, h) * 0.15), 170); // matches .event-spawn width
+  const half = size / 2;
+  let spot: Spot = { x: 50, y: 50 };
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const px = half + Math.random() * (w - size);
+    const py = Math.max(90, half) + Math.random() * (h - Math.max(90, half) - half);
+    spot = { x: (px / w) * 100, y: (py / h) * 100 };
+    const onGarden =
+      garden !== undefined &&
+      px + half > garden.left && px - half < garden.right &&
+      py + half > garden.top && py - half < garden.bottom;
+    const crowded = taken.some((t) => Math.hypot(((t.x - spot.x) / 100) * w, ((t.y - spot.y) / 100) * h) < size * 0.8);
+    if (!onGarden && !crowded) break;
+  }
+  return spot;
+}
+
 function countBySpecies(combos: Combo[]): Record<Species, number> {
   const counts = Object.fromEntries(SPECIES.map((s) => [s, 0])) as Record<Species, number>;
   for (const c of combos) counts[c.species]++;
@@ -39,8 +69,11 @@ export default function Home() {
   const [newBest, setNewBest] = useState(false);
   const [muted, setMuted] = useState(false);
 
+  const [eventSpots, setEventSpots] = useState<Record<string, Spot>>({});
+
   const startRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const gardenRef = useRef<HTMLDivElement | null>(null);
 
   // Load best time and warm the image cache once on the client.
   useEffect(() => {
@@ -118,14 +151,22 @@ export default function Home() {
 
   const openInstructions = () => {
     setGame(createGame());
+    setEventSpots({});
     setElapsed(0);
     setScreen("instructions");
   };
 
   const playAgain = () => {
     setGame(createGame());
+    setEventSpots({});
     setNewBest(false);
     beginPlay();
+  };
+
+  const backToMenu = () => {
+    setNewBest(false);
+    setScreen("start");
+    startMusic();
   };
 
   const handleTileClick = (index: number) => {
@@ -133,6 +174,14 @@ export default function Home() {
     const next = growTile(game, index);
     if (next === game) return;
     setGame(next);
+
+    const fresh = next.combos.slice(game.combos.length);
+    if (fresh.length > 0) {
+      const garden = gardenRef.current?.getBoundingClientRect();
+      const spots = { ...eventSpots };
+      for (const combo of fresh) spots[combo.key] = pickSpot(garden, Object.values(spots));
+      setEventSpots(spots);
+    }
 
     if (isVictory(next.tiles)) {
       const time = performance.now() - startRef.current;
@@ -164,13 +213,22 @@ export default function Home() {
           muted={muted}
           onToggleMute={toggleMute}
           onTileClick={handleTileClick}
+          eventSpots={eventSpots}
+          gardenRef={gardenRef}
         >
           {screen === "instructions" && <Instructions onDismiss={beginPlay} />}
         </GameScreen>
       )}
 
       {screen === "results" && (
-        <Results game={game} time={finalTime} best={best} newBest={newBest} onPlayAgain={playAgain} />
+        <Results
+          game={game}
+          time={finalTime}
+          best={best}
+          newBest={newBest}
+          onPlayAgain={playAgain}
+          onBackToMenu={backToMenu}
+        />
       )}
     </main>
   );
@@ -233,7 +291,7 @@ function Instructions({ onDismiss }: { onDismiss: () => void }) {
         <h2 id="howto-title">Click spores to grow your mushrooms!</h2>
         <span className="rule" aria-hidden="true" />
         <p>Mature mushrooms spread spores and conquer new land.</p>
-        <p>Three matching mushrooms in a row might summon something spooky!</p>
+        <p>Two matching mushrooms side by side might summon something spooky!</p>
         <button className="btn" onClick={onDismiss} autoFocus>
           Got it!
         </button>
@@ -242,22 +300,38 @@ function Instructions({ onDismiss }: { onDismiss: () => void }) {
   );
 }
 
+/** Rounded, spore-like blobs that make up the smoke puff: offset from centre (%), scale, delay. */
+const PUFF_BLOBS = [
+  { x: 0, y: 0, s: 1, d: 0 },
+  { x: -28, y: 10, s: 0.7, d: 40 },
+  { x: 28, y: 8, s: 0.75, d: 60 },
+  { x: -14, y: -24, s: 0.6, d: 90 },
+  { x: 18, y: -22, s: 0.65, d: 30 },
+  { x: 2, y: 26, s: 0.55, d: 80 },
+];
+
 interface GameScreenProps {
   game: GameState;
   elapsed: number;
   muted: boolean;
   onToggleMute: () => void;
   onTileClick: (index: number) => void;
+  eventSpots: Record<string, Spot>;
+  gardenRef: React.RefObject<HTMLDivElement | null>;
   children?: React.ReactNode;
 }
 
-function GameScreen({ game, elapsed, muted, onToggleMute, onTileClick, children }: GameScreenProps) {
+function GameScreen({
+  game,
+  elapsed,
+  muted,
+  onToggleMute,
+  onTileClick,
+  eventSpots,
+  gardenRef,
+  children,
+}: GameScreenProps) {
   const mature = matureCount(game.tiles);
-  const eventsByTile = new Map<number, Combo[]>();
-  for (const combo of game.combos) {
-    const middle = combo.tiles[1];
-    eventsByTile.set(middle, [...(eventsByTile.get(middle) ?? []), combo]);
-  }
 
   return (
     <section className="screen game">
@@ -277,7 +351,7 @@ function GameScreen({ game, elapsed, muted, onToggleMute, onTileClick, children 
       </header>
 
       <div className="ground">
-        <div className="garden">
+        <div className="garden" ref={gardenRef}>
           {game.tiles.map((tile, i) => {
             const growable = tile.stage !== null && tile.stage < 3;
             return (
@@ -298,19 +372,34 @@ function GameScreen({ game, elapsed, muted, onToggleMute, onTileClick, children 
                     draggable={false}
                   />
                 )}
-                {eventsByTile.get(i)?.map((combo) => (
-                  <img
-                    key={combo.key}
-                    className={`event ${combo.direction}`}
-                    src={EVENTS[combo.species].src}
-                    alt={EVENTS[combo.species].name}
-                    draggable={false}
-                  />
-                ))}
               </button>
             );
           })}
         </div>
+      </div>
+
+      <div className="events">
+        {game.combos.map((combo) => {
+          const spot = eventSpots[combo.key];
+          if (!spot) return null;
+          return (
+            <div
+              key={combo.key}
+              className="event-spawn"
+              style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+            >
+              <span className="puff" aria-hidden="true">
+                {PUFF_BLOBS.map((b, n) => (
+                  <span
+                    key={n}
+                    style={{ "--px": `${b.x}%`, "--py": `${b.y}%`, "--ps": b.s, "--pd": `${b.d}ms` } as React.CSSProperties}
+                  />
+                ))}
+              </span>
+              <img className="event" src={EVENTS[combo.species].src} alt={EVENTS[combo.species].name} draggable={false} />
+            </div>
+          );
+        })}
       </div>
 
       {children}
@@ -324,9 +413,10 @@ interface ResultsProps {
   best: number | null;
   newBest: boolean;
   onPlayAgain: () => void;
+  onBackToMenu: () => void;
 }
 
-function Results({ game, time, best, newBest, onPlayAgain }: ResultsProps) {
+function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: ResultsProps) {
   const counts = countBySpecies(game.combos);
   return (
     <section className="screen results">
@@ -368,9 +458,14 @@ function Results({ game, time, best, newBest, onPlayAgain }: ResultsProps) {
             <dd>{game.combos.length}</dd>
           </div>
         </dl>
-        <button className="btn" onClick={onPlayAgain}>
-          Play Again
-        </button>
+        <div className="actions">
+          <button className="btn" onClick={onPlayAgain}>
+            Play Again
+          </button>
+          <button className="btn quiet" onClick={onBackToMenu}>
+            Back to Main Menu
+          </button>
+        </div>
       </div>
     </section>
   );
