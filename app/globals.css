@@ -1,0 +1,531 @@
+:root {
+  --night: #1b1a3a;
+  --night-2: #2a2552;
+  --purple: #4a3a72;
+  --sage: #8fa37e;
+  --sage-dark: #5d7354;
+  --moss: #3d5240;
+  --soil: #5a3d33;
+  --soil-dark: #3e2a24;
+  --pumpkin: #ec8a3c;
+  --pumpkin-dark: #c4652a;
+  --cream: #f7ead0;
+  --ink: #3a241d;
+  --radius: 22px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--night);
+  color: var(--cream);
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ---------- Night sky ---------- */
+
+.scene {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, #14132e 0%, #262150 45%, #3a2f63 75%, #3a4a48 100%);
+  pointer-events: none;
+}
+
+.moon {
+  position: absolute;
+  top: 6vh;
+  right: 8vw;
+  width: clamp(70px, 12vw, 130px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #fff7dc 0%, #f6e3a8 60%, #e9cd86 100%);
+  box-shadow: 0 0 40px 12px rgba(246, 227, 168, 0.28), 0 0 120px 40px rgba(246, 227, 168, 0.12);
+}
+
+.moon::after {
+  content: "";
+  position: absolute;
+  width: 22%;
+  height: 22%;
+  top: 52%;
+  left: 24%;
+  border-radius: 50%;
+  background: rgba(214, 186, 120, 0.45);
+  box-shadow: 160% -120% 0 -2px rgba(214, 186, 120, 0.35), 220% 60% 0 -4px rgba(214, 186, 120, 0.3);
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, #fff8 50%, transparent 51%),
+    radial-gradient(2px 2px at 28% 8%, #fff9 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 44% 22%, #fff7 50%, transparent 51%),
+    radial-gradient(2px 2px at 62% 12%, #fffa 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 74% 30%, #fff6 50%, transparent 51%),
+    radial-gradient(2px 2px at 8% 42%, #fff6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 92% 46%, #fff7 50%, transparent 51%),
+    radial-gradient(2px 2px at 36% 36%, #fff5 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 54% 4%, #fff8 50%, transparent 51%),
+    radial-gradient(2px 2px at 84% 6%, #fff7 50%, transparent 51%);
+  animation: twinkle 5s ease-in-out infinite alternate;
+}
+
+.hills {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -8vh;
+  height: 30vh;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(180deg, #34463d, #243229);
+}
+
+@keyframes twinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+/* ---------- Shared UI ---------- */
+
+.screen {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.btn {
+  font: inherit;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.btn.primary {
+  padding: 14px 40px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--pumpkin);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.btn.primary:hover {
+  background: #f39a50;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--ink);
+}
+
+.btn.primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.btn.icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  color: var(--cream);
+  background: var(--purple);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.btn.icon:hover {
+  background: #5a4889;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 3px;
+}
+
+.panel {
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 0 var(--ink), 0 20px 50px rgba(0, 0, 0, 0.45);
+  padding: 26px 28px 30px;
+  text-align: center;
+  max-width: 400px;
+  animation: pop-in 0.25s ease-out;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.panel p {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.panel .btn {
+  margin-top: 12px;
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- Start ---------- */
+
+.start {
+  gap: 18px;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.3rem, 9vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--pumpkin);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 var(--ink), 0 0 30px rgba(236, 138, 60, 0.35);
+}
+
+.title span {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.62em;
+  color: var(--cream);
+  letter-spacing: 0.08em;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 1.2rem;
+  font-style: italic;
+  color: #d9cdf0;
+}
+
+.lineup {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin: 6px 0 10px;
+}
+
+.lineup img {
+  width: clamp(72px, 19vw, 118px);
+  margin: 0 -8px;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.25));
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* ---------- Game ---------- */
+
+.game {
+  --garden: min(92vw, 520px, calc(100dvh - 130px));
+  gap: 14px;
+}
+
+.hud {
+  width: var(--garden);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timer {
+  min-width: 96px;
+  padding: 8px 14px;
+  font-size: 1.35rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink);
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.progress {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress img {
+  width: 34px;
+  height: 34px;
+}
+
+.progress .bar {
+  flex: 1;
+  height: 16px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--night-2);
+  overflow: hidden;
+}
+
+.progress .fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sage), var(--pumpkin));
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.garden {
+  width: var(--garden);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: clamp(5px, 1.5vw, 10px);
+  padding: clamp(8px, 2.4vw, 16px);
+  background: var(--moss);
+  border: 4px solid var(--ink);
+  border-radius: calc(var(--radius) + 6px);
+  box-shadow: 0 8px 0 var(--ink), 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 4px rgba(143, 163, 126, 0.35);
+}
+
+.tile {
+  position: relative;
+  padding: 0;
+  font: inherit;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--sage) 0%, var(--sage-dark) 100%);
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18);
+  cursor: default;
+}
+
+.tile.empty {
+  background: linear-gradient(180deg, #4e6450 0%, #3f5243 100%);
+}
+
+.tile.empty .soil {
+  opacity: 0.55;
+}
+
+.tile.growable {
+  cursor: pointer;
+  animation: glow 1.8s ease-in-out infinite;
+}
+
+.tile.growable:hover {
+  background: linear-gradient(180deg, #a2b591 0%, #6c845f 100%);
+}
+
+.tile.growable:active .sprite {
+  transform: scale(0.94);
+}
+
+.tile:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 2px;
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18), 0 0 0 0 rgba(236, 138, 60, 0); }
+  50% { box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18), 0 0 14px 2px rgba(236, 138, 60, 0.6); }
+}
+
+.soil {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 9%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, var(--soil) 0%, var(--soil-dark) 100%);
+}
+
+.sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  transition: transform 0.1s ease;
+  animation: grow-pop 0.28s ease-out;
+  transform-origin: 50% 90%;
+}
+
+@keyframes grow-pop {
+  0% { transform: scale(0.7); opacity: 0.4; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* Halloween events: decorations pinned to the middle tile of their triple. */
+.event {
+  position: absolute;
+  z-index: 3;
+  width: 48%;
+  height: 48%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.45));
+  animation: fade-in 0.5s ease-out both;
+}
+
+.event.h {
+  top: -14%;
+  left: 26%;
+}
+
+.event.v {
+  top: 26%;
+  right: -16%;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(16, 14, 38, 0.55);
+}
+
+/* ---------- Results ---------- */
+
+.panel.wide {
+  max-width: 460px;
+  width: 100%;
+}
+
+.conquered {
+  color: var(--pumpkin-dark);
+  letter-spacing: 0.02em;
+}
+
+.stats {
+  margin: 8px 0 6px;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: rgba(143, 163, 126, 0.22);
+}
+
+.stat dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.stat dt img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.stat dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat.highlight {
+  background: rgba(236, 138, 60, 0.22);
+  padding: 9px 14px;
+}
+
+.stat.highlight dd {
+  font-size: 1.3rem;
+}
+
+.stat.total {
+  background: var(--purple);
+  color: var(--cream);
+}
+
+.badge {
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  background: var(--pumpkin);
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+@media (max-width: 480px) {
+  .scene {
+    padding: 12px 8px;
+  }
+  .panel {
+    padding: 20px 18px 24px;
+  }
+  .timer {
+    min-width: 84px;
+    font-size: 1.15rem;
+    padding: 6px 10px;
+  }
+  .stat {
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

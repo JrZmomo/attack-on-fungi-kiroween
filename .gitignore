@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+npm-debug.log*
+.DS_Store
+
+# Source bundles (already extracted into public/)
+attack-on-fungi-nightfall-25-assets.zip
+/the_field_of_dreams.mp3
+install.log

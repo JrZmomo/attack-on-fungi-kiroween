@@ -1,0 +1,55 @@
+{
+  "source": "Generated Halloween 5x5 sprite atlas",
+  "size": [
+    512,
+    512
+  ],
+  "rows": {
+    "cheerful-cluster": {
+      "stages": [
+        "0-spore.png",
+        "1-bud.png",
+        "2-young.png",
+        "3-mature.png"
+      ],
+      "event": "spider.png"
+    },
+    "puffball": {
+      "stages": [
+        "0-spore.png",
+        "1-bud.png",
+        "2-young.png",
+        "3-mature.png"
+      ],
+      "event": "gravestone.png"
+    },
+    "shelf-fungus": {
+      "stages": [
+        "0-spore.png",
+        "1-bud.png",
+        "2-young.png",
+        "3-mature.png"
+      ],
+      "event": "bat.png"
+    },
+    "sleepy-tall": {
+      "stages": [
+        "0-spore.png",
+        "1-bud.png",
+        "2-young.png",
+        "3-mature.png"
+      ],
+      "event": "little-ghost.png"
+    },
+    "spotted-cap": {
+      "stages": [
+        "0-spore.png",
+        "1-bud.png",
+        "2-young.png",
+        "3-mature.png"
+      ],
+      "event": "evil-pumpkin.png"
+    }
+  },
+  "note": "All sprites have a transparent RGBA background; events are purely visual."
+}
