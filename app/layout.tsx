@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Grenze_Gotisch } from "next/font/google";
+import { Fraunces, UnifrakturMaguntia } from "next/font/google";
 import "./globals.css";
 
 // Variable font: covers the medium (500) weight used throughout, plus italics.
@@ -10,8 +10,9 @@ const fraunces = Fraunces({
 });
 
 // Blackletter for the start-screen title only.
-const gothic = Grenze_Gotisch({
+const gothic = UnifrakturMaguntia({
   subsets: ["latin"],
+  weight: "400",
   variable: "--font-gothic",
 });
 
