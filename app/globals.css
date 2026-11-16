@@ -483,12 +483,12 @@ img {
   --frame-w: max(100cqw, 100cqh * var(--ratio));
   --frame-h: max(100cqh, 100cqw / var(--ratio));
   /*
-   * Planting columns at x = 28.5 / 43.5 / 58.5 / 73.5 % of the image (15% apart,
-   * centred on 51%). Columns narrow to fit the visible width on portrait screens.
+   * Planting columns centred on the soil patches at x = 32.3 / 44.2 / 56.8 / 69.6 %
+   * of the image (12.4% apart). Columns narrow to fit the visible width on portrait screens.
    */
-  --col: min(var(--frame-w) * 0.15, 23.5cqw);
+  --col: min(var(--frame-w) * 0.124, 23.5cqw);
   --garden-w: calc(var(--col) * 4);
-  --garden-h: calc(var(--frame-h) * 0.605);
+  --garden-h: calc(var(--frame-h) * 0.551);
   /* Square sprite box: never wider than a column or taller than the tightest row gap. */
   --slot: min(var(--col), var(--frame-h) * 0.132);
   position: absolute;
@@ -564,19 +564,19 @@ img {
 
 /*
  * Invisible 4x4 planting grid (percentages are of the image frame). Each row's
- * bottom edge, where mushrooms stand, is at y = 30 / 45 / 60 / 75.5 %.
+ * bottom edge, where mushrooms stand, is at y = 33 / 46.6 / 59.7 / 75.1 %.
  */
 .garden {
   position: absolute;
   z-index: 1;
-  left: 51%;
-  top: 15%;
+  left: 50.9%;
+  top: 20%;
   width: var(--garden-w);
   height: var(--garden-h);
   translate: -50% 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: 15fr 15fr 15fr 15.5fr;
+  grid-template-rows: 13fr 13.6fr 13.1fr 15.4fr;
   pointer-events: auto;
 }
 
