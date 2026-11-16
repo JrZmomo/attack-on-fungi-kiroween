@@ -68,6 +68,8 @@ export default function Home() {
   const [best, setBest] = useState<number | null>(null);
   const [newBest, setNewBest] = useState(false);
   const [muted, setMuted] = useState(false);
+  // True once all 16 tiles are mature: the timer stops and the board stays up briefly.
+  const [finished, setFinished] = useState(false);
 
   const [eventSpots, setEventSpots] = useState<Record<string, Spot>>({});
 
@@ -87,10 +89,10 @@ export default function Home() {
 
   // Timer runs only while playing.
   useEffect(() => {
-    if (screen !== "game") return;
+    if (screen !== "game" || finished) return;
     const id = window.setInterval(() => setElapsed(performance.now() - startRef.current), 100);
     return () => window.clearInterval(id);
-  }, [screen]);
+  }, [screen, finished]);
 
   // Start music as soon as the app opens. Browsers usually block audio until the
   // first user interaction, so fall back to starting on the first tap or key press.
@@ -136,6 +138,16 @@ export default function Home() {
     audio.currentTime = 0;
   }, []);
 
+  // After victory, hold the finished garden on screen for a second before the results.
+  useEffect(() => {
+    if (!finished) return;
+    const id = window.setTimeout(() => {
+      stopMusic();
+      setScreen("results");
+    }, 1000);
+    return () => window.clearTimeout(id);
+  }, [finished, stopMusic]);
+
   const toggleMute = () => {
     const next = !muted;
     setMuted(next);
@@ -152,6 +164,7 @@ export default function Home() {
   const openInstructions = () => {
     setGame(createGame());
     setEventSpots({});
+    setFinished(false);
     setElapsed(0);
     setScreen("instructions");
   };
@@ -159,6 +172,7 @@ export default function Home() {
   const playAgain = () => {
     setGame(createGame());
     setEventSpots({});
+    setFinished(false);
     setNewBest(false);
     beginPlay();
   };
@@ -193,8 +207,7 @@ export default function Home() {
         window.localStorage.setItem(BEST_KEY, String(Math.round(time)));
       }
       setNewBest(isBest);
-      stopMusic();
-      setScreen("results");
+      setFinished(true);
     }
   };
 
