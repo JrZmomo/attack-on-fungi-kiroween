@@ -14,8 +14,8 @@
   --lantern: 232, 176, 96;
   --parchment: #ebe2cb;
   --parchment-dim: rgba(235, 226, 203, 0.66);
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-body: "EB Garamond", Georgia, serif;
+  /* Overridden by next/font with the loaded Fraunces family. */
+  --font-display: "Fraunces", Georgia, serif;
 }
 
 * {
@@ -28,8 +28,9 @@ body {
   min-height: 100%;
   background: var(--navy-950);
   color: var(--parchment);
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-size: 17px;
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -217,42 +218,50 @@ img {
   align-items: center;
 }
 
-.btn {
-  position: relative;
-  padding: 13px 34px 13px calc(34px + 0.32em);
+/*
+ * Thin-line text button: ──── LABEL ────. The lines are drawn in CSS so they
+ * stay hairline-thin and centred on the text in any font.
+ */
+.line-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 10px 6px;
   font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.32em;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--parchment);
-  background: rgba(8, 11, 26, 0.45);
-  border: 1px solid var(--gold-soft);
-  border-radius: 1px;
+  background: none;
+  border: none;
   cursor: pointer;
-  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  text-shadow: 0 0 16px rgba(20, 8, 40, 0.9);
+  transition: transform 0.25s ease, filter 0.25s ease;
 }
 
-.btn::before {
+.line-btn::before,
+.line-btn::after {
   content: "";
-  position: absolute;
-  inset: 3px;
-  border: 1px solid var(--gold-faint);
-  pointer-events: none;
+  width: 3.4em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
 }
 
-.btn:hover {
-  color: #fff4da;
-  border-color: var(--gold);
-  background: rgba(200, 166, 94, 0.08);
-  box-shadow: 0 0 28px rgba(200, 166, 94, 0.16);
+.line-btn::after {
+  transform: scaleX(-1);
 }
 
-.btn:active {
-  background: rgba(200, 166, 94, 0.14);
+.line-btn:hover {
+  filter: brightness(1.25);
+  transform: scale(1.04);
 }
 
-.btn:focus-visible,
+.line-btn:active {
+  transform: scale(0.99);
+}
+
+.line-btn:focus-visible,
 .icon-btn:focus-visible {
   outline: 1px solid var(--gold);
   outline-offset: 4px;
@@ -284,78 +293,17 @@ img {
   z-index: 3;
 }
 
-.rule {
-  display: block;
-  width: 120px;
-  height: 9px;
-  margin: 14px auto 18px;
-  background:
-    linear-gradient(45deg, transparent 42%, var(--gold) 43% 57%, transparent 58%) center / 9px 9px no-repeat,
-    linear-gradient(-45deg, transparent 42%, var(--gold) 43% 57%, transparent 58%) center / 9px 9px no-repeat,
-    linear-gradient(90deg, transparent, var(--gold-soft) 30%, transparent 46%, transparent 54%, var(--gold-soft) 70%, transparent) center / 100% 1px no-repeat;
-}
-
-.panel {
-  position: relative;
-  max-width: 420px;
-  padding: 36px 40px 34px;
-  text-align: center;
-  color: var(--parchment);
-  background: linear-gradient(180deg, rgba(18, 23, 48, 0.9), rgba(9, 12, 28, 0.94));
-  border: 1px solid rgba(200, 166, 94, 0.3);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(235, 226, 203, 0.05);
-  backdrop-filter: blur(6px);
-  animation: fade-up 0.5s ease-out;
-}
-
-.panel::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  border: 1px solid var(--gold-faint);
-  pointer-events: none;
-}
-
-.panel h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.7rem;
-  font-weight: 500;
-  font-style: italic;
-  line-height: 1.2;
-  color: var(--parchment);
-}
-
-.panel p {
-  margin: 0 0 10px;
-  font-size: 1.05rem;
-  line-height: 1.55;
-  color: var(--parchment-dim);
-}
-
-.panel .btn {
-  margin-top: 20px;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
-  margin-top: 20px;
+  gap: 4px 28px;
+  margin-top: 28px;
 }
 
-.actions .btn {
-  margin-top: 0;
-}
-
-.btn.quiet {
-  color: var(--parchment-dim);
-  border-color: rgba(235, 226, 203, 0.22);
-}
-
-.btn.quiet::before {
-  border-color: rgba(235, 226, 203, 0.07);
+.actions .line-btn::before,
+.actions .line-btn::after {
+  width: 1.8em;
 }
 
 @keyframes fade-up {
@@ -363,6 +311,7 @@ img {
   to { opacity: 1; transform: none; }
 }
 
+/* Instructions: a soft shade over the garden, darkest behind the text. */
 .overlay {
   position: fixed;
   inset: 0;
@@ -370,10 +319,32 @@ img {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(4, 6, 16, 0.5);
-  backdrop-filter: blur(2px);
+  background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(14, 8, 30, 0.6), rgba(14, 8, 30, 0.22));
+  animation: fade-in 0.4s ease-out;
 }
 
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+.notice {
+  max-width: 42rem;
+  text-align: center;
+  text-wrap: balance;
+  animation: fade-up 0.5s ease-out;
+}
+
+.notice p {
+  margin: 0 0 8px;
+  font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+  line-height: 1.5;
+  color: var(--parchment);
+  text-shadow: 0 0 18px rgba(14, 6, 30, 0.95), 0 1px 2px rgba(14, 6, 30, 0.8);
+}
+
+.notice .line-btn {
+  margin-top: 24px;
+}
 /* ================= Start screen ================= */
 
 .screen.start {
@@ -409,10 +380,8 @@ img {
 }
 
 .title-main {
-  font-size: clamp(1.5rem, 3.4vw, 3.4rem);
-  letter-spacing: 0.14em;
-  margin-right: -0.14em;
-  text-transform: uppercase;
+  font-size: clamp(2rem, 4.4vw, 4.4rem);
+  letter-spacing: 0.005em;
   color: var(--parchment);
   text-shadow: 0 0 30px rgba(20, 8, 40, 0.8), 0 0 34px rgba(200, 166, 94, 0.2), 0 2px 2px rgba(10, 4, 24, 0.6);
 }
@@ -421,11 +390,11 @@ img {
   display: flex;
   align-items: center;
   gap: 0.7em;
-  margin-top: 0.4em;
-  font-size: clamp(1.4rem, 2.6vw, 2.3rem);
+  margin-top: 0.3em;
+  font-size: clamp(1.4rem, 2.6vw, 2.4rem);
   font-style: italic;
   font-weight: 400;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.01em;
   color: var(--gold);
   text-shadow: 0 0 20px rgba(20, 8, 40, 0.8);
 }
@@ -442,18 +411,8 @@ img {
   transform: scaleX(-1);
 }
 
-.subtitle {
-  margin: 16px 0 0;
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
-  font-style: italic;
-  letter-spacing: 0.02em;
-  color: var(--parchment-dim);
-  text-shadow: 0 0 16px rgba(20, 8, 40, 0.9);
-}
-
-.title-block .btn {
-  margin-top: clamp(26px, 5vh, 44px);
-  background: rgba(24, 12, 44, 0.3);
+.title-block .line-btn {
+  margin-top: clamp(28px, 6vh, 52px);
 }
 
 /* Portrait: cover crops the image to its centre, so centre the title over the sky. */
@@ -463,7 +422,7 @@ img {
     top: 30%;
   }
   .title-main {
-    font-size: clamp(1.4rem, 6.4vw, 3rem);
+    font-size: clamp(1.8rem, 8vw, 3.4rem);
   }
   .title-sub {
     font-size: clamp(1.3rem, 5vw, 2.2rem);
@@ -528,7 +487,7 @@ img {
   font-family: var(--font-display);
   font-size: 1.6rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--parchment);
 }
@@ -556,7 +515,7 @@ img {
 .progress span {
   font-family: var(--font-display);
   font-size: 1.05rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--parchment-dim);
   white-space: nowrap;
@@ -727,110 +686,90 @@ img {
 
 /* ================= Results ================= */
 
-.panel.wide {
+/* No panel: the summary floats on the night backdrop. */
+.summary {
   width: 100%;
-  max-width: 460px;
-  padding: 36px 36px 32px;
+  max-width: 560px;
+  text-align: center;
+  text-shadow: 0 0 18px rgba(4, 6, 16, 0.9);
+  animation: fade-up 0.5s ease-out;
 }
 
-.panel h2.conquered {
-  font-style: normal;
-  font-size: clamp(1.05rem, 3.6vw, 1.35rem);
-  font-weight: 600;
-  letter-spacing: 0.16em;
+.conquered {
+  margin: 0 0 30px;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 3.6vw, 1.75rem);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.01em;
   color: var(--gold);
 }
 
 .times {
-  margin: 0 0 18px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-.times > div + div {
-  border-left: 1px solid var(--gold-faint);
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(32px, 10vw, 80px);
 }
 
 .times dt {
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
   color: var(--parchment-dim);
 }
 
 .times dd {
   margin: 4px 0 0;
-  font-family: var(--font-display);
-  font-size: 2.1rem;
+  font-size: clamp(2.4rem, 8vw, 3.4rem);
   font-weight: 500;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--parchment);
 }
 
 .badge {
   margin-left: 6px;
-  font-family: var(--font-body);
   font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: none;
   font-size: 0.85rem;
   color: var(--gold);
 }
 
-.stats {
-  margin: 0;
-  text-align: left;
-  border-top: 1px solid var(--gold-faint);
-}
-
-.stat {
+.event-counts {
+  margin: 36px 0 0;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 7px 4px;
-  border-bottom: 1px solid rgba(235, 226, 203, 0.07);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px clamp(18px, 5vw, 36px);
 }
 
-.stat dt {
+.event-counts > div {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  font-size: 1.02rem;
-  color: var(--parchment-dim);
+  gap: 4px;
 }
 
-.stat dt img {
-  width: 28px;
-  height: 28px;
+.event-counts dt img {
+  display: block;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
-  filter: brightness(0.9) saturate(0.85);
+  filter: brightness(0.92) saturate(0.88) drop-shadow(0 4px 6px rgba(4, 6, 16, 0.6));
 }
 
-.stat dd {
+.event-counts dd {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: 1.15rem;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--parchment);
 }
 
-.stat.total {
-  border-bottom-color: var(--gold-faint);
-}
-
-.stat.total dt {
-  padding-left: 40px;
+.tally {
+  margin: 18px 0 0;
+  font-size: 0.95rem;
   font-style: italic;
-  color: var(--parchment);
-}
-
-.stat.total dd {
-  color: var(--gold);
+  font-weight: 400;
+  color: var(--parchment-dim);
 }
 
 /* ================= Responsive ================= */
@@ -840,13 +779,6 @@ img {
   body {
     font-size: 16px;
   }
-  .panel,
-  .panel.wide {
-    padding: 28px 22px 26px;
-  }
-  .times dd {
-    font-size: 1.7rem;
-  }
   .hud {
     gap: 14px;
   }
@@ -854,7 +786,6 @@ img {
     font-size: 1.4rem;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -275,9 +275,8 @@ function StartScreen({ muted, onToggleMute, onStart }: StartScreenProps) {
           <span className="title-main">Attack on Fungi</span>
           <span className="title-sub">Nightfall</span>
         </h1>
-        <p className="subtitle">Conquer the garden before dawn.</p>
-        <button className="btn" onClick={onStart}>
-          Start Game
+        <button className="line-btn" onClick={onStart}>
+          Start
         </button>
       </div>
     </section>
@@ -286,14 +285,12 @@ function StartScreen({ muted, onToggleMute, onStart }: StartScreenProps) {
 
 function Instructions({ onDismiss }: { onDismiss: () => void }) {
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="howto-title">
-      <div className="panel">
-        <h2 id="howto-title">Click spores to grow your mushrooms!</h2>
-        <span className="rule" aria-hidden="true" />
-        <p>Mature mushrooms spread spores and conquer new land.</p>
-        <p>Two matching mushrooms side by side might summon something spooky!</p>
-        <button className="btn" onClick={onDismiss} autoFocus>
-          Got it!
+    <div className="overlay" role="dialog" aria-modal="true" aria-label="How to play">
+      <div className="notice">
+        <p>Click to grow. Mature mushrooms spread spores.</p>
+        <p>Two matching mushrooms summon something spooky.</p>
+        <button className="line-btn" onClick={onDismiss} autoFocus>
+          Begin
         </button>
       </div>
     </div>
@@ -420,9 +417,8 @@ function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: Resul
   const counts = countBySpecies(game.combos);
   return (
     <section className="screen results">
-      <div className="panel wide">
-        <h2 className="conquered">THE GARDEN HAS BEEN CONQUERED!</h2>
-        <span className="rule" aria-hidden="true" />
+      <div className="summary">
+        <h2 className="conquered">The Garden Has Been Conquered</h2>
         <dl className="times">
           <div>
             <dt>Conquest Time</dt>
@@ -436,34 +432,25 @@ function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: Resul
             <dd>{best !== null ? formatTime(best) : "-"}</dd>
           </div>
         </dl>
-        <dl className="stats">
-          <div className="stat">
-            <dt>
-              <img src={mushroomSrc("puffball", 3)} alt="" />
-              Mushrooms Grown
-            </dt>
-            <dd>{matureCount(game.tiles)}</dd>
-          </div>
+        <dl className="event-counts">
           {SPECIES.map((s) => (
-            <div className="stat" key={s}>
+            <div key={s} title={EVENTS[s].plural}>
               <dt>
-                <img src={EVENTS[s].src} alt="" />
-                {EVENTS[s].plural}
+                <img src={EVENTS[s].src} alt={EVENTS[s].plural} />
               </dt>
               <dd>{counts[s]}</dd>
             </div>
           ))}
-          <div className="stat total">
-            <dt>Total Combos Triggered</dt>
-            <dd>{game.combos.length}</dd>
-          </div>
         </dl>
+        <p className="tally">
+          {matureCount(game.tiles)} mushrooms grown · {game.combos.length} combos triggered
+        </p>
         <div className="actions">
-          <button className="btn" onClick={onPlayAgain}>
+          <button className="line-btn" onClick={onPlayAgain}>
             Play Again
           </button>
-          <button className="btn quiet" onClick={onBackToMenu}>
-            Back to Main Menu
+          <button className="line-btn" onClick={onBackToMenu}>
+            Main Menu
           </button>
         </div>
       </div>

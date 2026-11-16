@@ -1,19 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, EB_Garamond } from "next/font/google";
+import { Fraunces } from "next/font/google";
 import "./globals.css";
 
-const display = Cormorant_Garamond({
+// Variable font: covers the medium (500) weight used throughout, plus italics.
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-display",
-});
-
-const body = EB_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
-  variable: "--font-body",
 });
 
 export const metadata: Metadata = {
@@ -31,7 +24,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${display.variable} ${body.variable}`}>{children}</body>
+      <body className={fraunces.variable}>{children}</body>
     </html>
   );
 }
