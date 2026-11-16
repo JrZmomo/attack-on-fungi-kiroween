@@ -14,8 +14,9 @@
   --lantern: 232, 176, 96;
   --parchment: #ebe2cb;
   --parchment-dim: rgba(235, 226, 203, 0.66);
-  /* Overridden by next/font with the loaded Fraunces family. */
+  /* Overridden by next/font with the loaded Fraunces and Grenze Gotisch families. */
   --font-display: "Fraunces", Georgia, serif;
+  --font-gothic: "Grenze Gotisch", Georgia, serif;
 }
 
 * {
@@ -374,14 +375,14 @@ img {
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-family: var(--font-display);
+  font-family: var(--font-gothic);
   font-weight: 500;
   line-height: 1;
 }
 
 .title-main {
-  font-size: clamp(2rem, 4.4vw, 4.4rem);
-  letter-spacing: 0.005em;
+  font-size: clamp(2.4rem, 5.6vw, 5.6rem);
+  letter-spacing: 0.01em;
   color: var(--parchment);
   text-shadow: 0 0 30px rgba(20, 8, 40, 0.8), 0 0 34px rgba(200, 166, 94, 0.2), 0 2px 2px rgba(10, 4, 24, 0.6);
 }
@@ -390,11 +391,10 @@ img {
   display: flex;
   align-items: center;
   gap: 0.7em;
-  margin-top: 0.3em;
-  font-size: clamp(1.4rem, 2.6vw, 2.4rem);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  margin-top: 0.2em;
+  font-size: clamp(1.7rem, 3.2vw, 3rem);
+  font-weight: 500;
+  letter-spacing: 0.03em;
   color: var(--gold);
   text-shadow: 0 0 20px rgba(20, 8, 40, 0.8);
 }
@@ -413,6 +413,8 @@ img {
 
 .title-block .line-btn {
   margin-top: clamp(28px, 6vh, 52px);
+  padding: 14px 10px;
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem);
 }
 
 /* Portrait: cover crops the image to its centre, so centre the title over the sky. */
@@ -422,10 +424,10 @@ img {
     top: 30%;
   }
   .title-main {
-    font-size: clamp(1.8rem, 8vw, 3.4rem);
+    font-size: clamp(2.2rem, 10vw, 4rem);
   }
   .title-sub {
-    font-size: clamp(1.3rem, 5vw, 2.2rem);
+    font-size: clamp(1.5rem, 6vw, 2.6rem);
   }
 }
 

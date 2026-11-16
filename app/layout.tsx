@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces } from "next/font/google";
+import { Fraunces, Grenze_Gotisch } from "next/font/google";
 import "./globals.css";
 
 // Variable font: covers the medium (500) weight used throughout, plus italics.
@@ -7,6 +7,12 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   style: ["normal", "italic"],
   variable: "--font-display",
+});
+
+// Blackletter for the start-screen title only.
+const gothic = Grenze_Gotisch({
+  subsets: ["latin"],
+  variable: "--font-gothic",
 });
 
 export const metadata: Metadata = {
@@ -24,7 +30,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={fraunces.variable}>{children}</body>
+      <body className={`${fraunces.variable} ${gothic.variable}`}>{children}</body>
     </html>
   );
 }
