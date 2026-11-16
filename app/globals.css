@@ -525,13 +525,13 @@ img {
 
 /*
  * Invisible 4x4 planting grid (percentages are of the image frame). Each row's
- * bottom edge, where mushrooms stand, is at y = 33 / 46.6 / 59.7 / 75.1 %.
+ * bottom edge, where mushrooms stand, is at y = 35 / 48.6 / 61.7 / 77.1 %.
  */
 .garden {
   position: absolute;
   z-index: 1;
   left: 50.9%;
-  top: 20%;
+  top: 22%;
   width: var(--garden-w);
   height: var(--garden-h);
   translate: -50% 0;
