@@ -630,6 +630,9 @@ img {
 
 /* Halloween events: large decorations at random screen spots, purely visual. */
 .events {
+  /* Event size; keep in sync with eventBounds() in page.tsx. */
+  --ev: clamp(80px, 15vmin, 170px);
+  --half: calc(var(--ev) / 2);
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -638,8 +641,7 @@ img {
 
 .event-spawn {
   position: absolute;
-  /* Keep in sync with the size used by pickSpot() in page.tsx. */
-  width: clamp(80px, 15vmin, 170px);
+  width: var(--ev);
   aspect-ratio: 1;
   translate: -50% -50%;
 }
@@ -684,6 +686,111 @@ img {
   25% { opacity: 0.95; }
   60% { opacity: 0.85; transform: scale(1.05); }
   100% { opacity: 0; transform: scale(1.35) translateY(-8%); }
+}
+
+/*
+ * Roaming events. Each wrapper slides between the screen edges (container units,
+ * relative to the spawn spot --sx/--sy in %) and reverses at each end. Duration
+ * and starting phase (--tx/--dx, --ty/--dy) are set per event in page.tsx.
+ * The top 90px stays clear for the HUD.
+ */
+.roam-x,
+.roam-y {
+  position: absolute;
+  inset: 0;
+}
+
+.ev-bat .roam-x,
+.ev-ghost .roam-x {
+  animation: roam-x var(--tx) linear var(--dx) infinite alternate;
+}
+
+.ev-spider .roam-y,
+.ev-ghost .roam-y {
+  animation: roam-y var(--ty) linear var(--dy) infinite alternate;
+}
+
+@keyframes roam-x {
+  from { translate: calc(var(--half) - var(--sx) * 1cqw) 0; }
+  to { translate: calc(100cqw - var(--half) - var(--sx) * 1cqw) 0; }
+}
+
+@keyframes roam-y {
+  from { translate: 0 calc(max(90px, var(--half)) - var(--sy) * 1cqh); }
+  to { translate: 0 calc(100cqh - var(--half) - var(--sy) * 1cqh); }
+}
+
+/* Evil Pumpkin: an uneven candle flicker on the sprite plus a warm halo behind it. */
+.ev-pumpkin .event {
+  animation:
+    event-pop 0.5s cubic-bezier(0.3, 1.5, 0.6, 1) 0.32s both,
+    candle 4.3s linear 0.85s infinite;
+}
+
+@keyframes candle {
+  0%, 100% { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 6px rgba(255, 140, 40, 0.35)) brightness(1); }
+  8%  { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 13px rgba(255, 140, 40, 0.65)) brightness(1.12); }
+  11% { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 5px rgba(255, 140, 40, 0.25)) brightness(0.96); }
+  13% { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 12px rgba(255, 140, 40, 0.6)) brightness(1.1); }
+  31% { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 8px rgba(255, 140, 40, 0.45)) brightness(1.04); }
+  46% { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 15px rgba(255, 150, 50, 0.72)) brightness(1.16); }
+  49% { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 6px rgba(255, 140, 40, 0.3)) brightness(0.97); }
+  52% { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 13px rgba(255, 145, 45, 0.66)) brightness(1.13); }
+  71% { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 7px rgba(255, 140, 40, 0.4)) brightness(1.02); }
+  84% { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 10px rgba(255, 140, 40, 0.52)) brightness(1.08); }
+  86% { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 4px rgba(255, 140, 40, 0.2)) brightness(0.94); }
+  89% { filter: drop-shadow(0 8px 10px rgba(10, 4, 24, 0.55)) drop-shadow(0 0 9px rgba(255, 140, 40, 0.5)) brightness(1.06); }
+}
+
+/* Halo on its own, shorter cycle, so the combined flicker never repeats evenly. */
+.candle-glow {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 56%, rgba(255, 150, 50, 0.5), rgba(255, 120, 30, 0.14) 45%, transparent 68%);
+  opacity: 0;
+  animation: candle-glow 2.9s steps(1, end) 0.85s infinite;
+}
+
+@keyframes candle-glow {
+  0%   { opacity: 0.55; }
+  17%  { opacity: 0.8; }
+  21%  { opacity: 0.35; }
+  24%  { opacity: 0.75; }
+  48%  { opacity: 0.6; }
+  63%  { opacity: 0.9; }
+  66%  { opacity: 0.4; }
+  70%  { opacity: 0.7; }
+  88%  { opacity: 0.5; }
+}
+
+/* Gravestone: small purple smoke puffs rise from behind the stone and fade. */
+.grave-smoke {
+  position: absolute;
+  inset: 0;
+}
+
+.grave-smoke > span {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 26%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(178, 140, 230, 0.55), rgba(140, 100, 200, 0.18) 55%, transparent 72%);
+  opacity: 0;
+  animation: grave-smoke 3.3s ease-out infinite;
+}
+
+.grave-smoke > span:nth-child(1) { --drift: -14%; animation-delay: 0.9s; }
+.grave-smoke > span:nth-child(2) { --drift: 12%; animation-delay: 2s; }
+.grave-smoke > span:nth-child(3) { --drift: -4%; animation-delay: 3.1s; }
+
+@keyframes grave-smoke {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  20% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate(calc(var(--drift) * 3), -150%) scale(1.5); }
 }
 
 /* ================= Results ================= */

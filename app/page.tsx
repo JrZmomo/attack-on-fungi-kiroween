@@ -30,19 +30,31 @@ interface Spot {
   y: number;
 }
 
+/** Placed event: its spawn spot plus CSS variables that drive its movement. */
+interface PlacedEvent extends Spot {
+  motion: React.CSSProperties;
+}
+
+/** Event sprite size and the area its centre may occupy. Matches `--ev` and the roam keyframes in globals.css. */
+function eventBounds() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const size = Math.min(Math.max(80, Math.min(w, h) * 0.15), 170);
+  const half = size / 2;
+  // The top 90px is kept clear for the HUD.
+  return { w, h, size, half, minX: half, maxX: w - half, minY: Math.max(90, half), maxY: h - half };
+}
+
 /**
  * Pick a random on-screen spot for a Halloween event, trying to keep it off the
  * planting area and away from earlier events so mushrooms stay visible.
  */
 function pickSpot(garden: DOMRect | undefined, taken: Spot[]): Spot {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const size = Math.min(Math.max(80, Math.min(w, h) * 0.15), 170); // matches .event-spawn width
-  const half = size / 2;
+  const { w, h, size, half, minY, maxY } = eventBounds();
   let spot: Spot = { x: 50, y: 50 };
   for (let attempt = 0; attempt < 60; attempt++) {
     const px = half + Math.random() * (w - size);
-    const py = Math.max(90, half) + Math.random() * (h - Math.max(90, half) - half);
+    const py = minY + Math.random() * (maxY - minY);
     spot = { x: (px / w) * 100, y: (py / h) * 100 };
     const onGarden =
       garden !== undefined &&
@@ -52,6 +64,47 @@ function pickSpot(garden: DOMRect | undefined, taken: Spot[]): Spot {
     if (!onGarden && !crowded) break;
   }
   return spot;
+}
+
+/** Movement speeds in px per second (per axis for the ghost, so it travels at 45°). */
+const ROAM_SPEED = { bat: 120, spider: 45, ghost: 55 };
+
+/**
+ * Timing for a CSS back-and-forth animation (`alternate`, linear) between min and
+ * max that starts at `pos` heading in a random direction. A negative delay
+ * fast-forwards the animation to the matching point in its cycle.
+ */
+function bounce(pos: number, min: number, max: number, speed: number) {
+  const range = Math.max(1, max - min);
+  const leg = range / speed;
+  const f = Math.min(1, Math.max(0, (pos - min) / range));
+  const phase = Math.random() < 0.5 ? f : 2 - f; // second half of the cycle runs in reverse
+  return { duration: `${leg.toFixed(2)}s`, delay: `${(-phase * leg).toFixed(2)}s` };
+}
+
+/**
+ * CSS variables for an event's movement. The bounce limits live in CSS (container
+ * units), so they stay on screen if the window is resized; only speed and phase come from here.
+ * Bouncing a 45° diagonal off a wall turns it 90° inward, which gives the ghost its wander.
+ */
+function motionVars(species: Species, spot: Spot): React.CSSProperties {
+  const b = eventBounds();
+  const px = (spot.x / 100) * b.w;
+  const py = (spot.y / 100) * b.h;
+  const vars: Record<string, string> = { "--sx": String(spot.x), "--sy": String(spot.y) };
+  const kind = EVENTS[species].kind;
+  const speed = kind === "bat" ? ROAM_SPEED.bat : kind === "spider" ? ROAM_SPEED.spider : ROAM_SPEED.ghost;
+  if (kind === "bat" || kind === "ghost") {
+    const x = bounce(px, b.minX, b.maxX, speed);
+    vars["--tx"] = x.duration;
+    vars["--dx"] = x.delay;
+  }
+  if (kind === "spider" || kind === "ghost") {
+    const y = bounce(py, b.minY, b.maxY, speed);
+    vars["--ty"] = y.duration;
+    vars["--dy"] = y.delay;
+  }
+  return vars as React.CSSProperties;
 }
 
 function countBySpecies(combos: Combo[]): Record<Species, number> {
@@ -71,7 +124,7 @@ export default function Home() {
   // True once all 16 tiles are mature: the timer stops and the board stays up briefly.
   const [finished, setFinished] = useState(false);
 
-  const [eventSpots, setEventSpots] = useState<Record<string, Spot>>({});
+  const [eventSpots, setEventSpots] = useState<Record<string, PlacedEvent>>({});
 
   const startRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -193,7 +246,10 @@ export default function Home() {
     if (fresh.length > 0) {
       const garden = gardenRef.current?.getBoundingClientRect();
       const spots = { ...eventSpots };
-      for (const combo of fresh) spots[combo.key] = pickSpot(garden, Object.values(spots));
+      for (const combo of fresh) {
+        const spot = pickSpot(garden, Object.values(spots));
+        spots[combo.key] = { ...spot, motion: motionVars(combo.species, spot) };
+      }
       setEventSpots(spots);
     }
 
@@ -326,7 +382,7 @@ interface GameScreenProps {
   muted: boolean;
   onToggleMute: () => void;
   onTileClick: (index: number) => void;
-  eventSpots: Record<string, Spot>;
+  eventSpots: Record<string, PlacedEvent>;
   gardenRef: React.RefObject<HTMLDivElement | null>;
   children?: React.ReactNode;
 }
@@ -392,11 +448,12 @@ function GameScreen({
         {game.combos.map((combo) => {
           const spot = eventSpots[combo.key];
           if (!spot) return null;
+          const event = EVENTS[combo.species];
           return (
             <div
               key={combo.key}
-              className="event-spawn"
-              style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+              className={`event-spawn ev-${event.kind}`}
+              style={{ left: `${spot.x}%`, top: `${spot.y}%`, ...spot.motion }}
             >
               <span className="puff" aria-hidden="true">
                 {PUFF_BLOBS.map((b, n) => (
@@ -406,7 +463,20 @@ function GameScreen({
                   />
                 ))}
               </span>
-              <img className="event" src={EVENTS[combo.species].src} alt={EVENTS[combo.species].name} draggable={false} />
+              {/* The puff stays at the spawn spot; the sprite roams from it. */}
+              <div className="roam-x">
+                <div className="roam-y">
+                  {event.kind === "pumpkin" && <span className="candle-glow" aria-hidden="true" />}
+                  {event.kind === "gravestone" && (
+                    <span className="grave-smoke" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  )}
+                  <img className="event" src={event.src} alt={event.name} draggable={false} />
+                </div>
+              </div>
             </div>
           );
         })}
