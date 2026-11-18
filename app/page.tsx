@@ -356,11 +356,14 @@ function Instructions({ onDismiss }: { onDismiss: () => void }) {
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label="How to play">
       <div className="notice">
-        <p>Click to grow. Mature mushrooms spread spores.</p>
-        <p>Two matching mushrooms summon something spooky.</p>
-        <button className="line-btn" onClick={onDismiss} autoFocus>
-          Begin
-        </button>
+        <img className="notice-frame" src="/images/instruction_frame.png" alt="" draggable={false} />
+        <div className="notice-body">
+          <p>Click to grow. Mature mushrooms spread spores.</p>
+          <p>Two matching mushrooms summon something spooky.</p>
+          <button className="line-btn" onClick={onDismiss} autoFocus>
+            Begin
+          </button>
+        </div>
       </div>
     </div>
   );

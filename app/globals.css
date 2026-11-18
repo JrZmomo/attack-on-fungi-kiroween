@@ -312,15 +312,16 @@ img {
   to { opacity: 1; transform: none; }
 }
 
-/* Instructions: a soft shade over the garden, darkest behind the text. */
+/* Instructions: the garden stays visible behind a light tint and blur. */
 .overlay {
   position: fixed;
   inset: 0;
   z-index: 10;
   display: grid;
   place-items: center;
-  padding: 20px;
-  background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(14, 8, 30, 0.6), rgba(14, 8, 30, 0.22));
+  background: rgba(14, 8, 30, 0.2);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   animation: fade-in 0.4s ease-out;
 }
 
@@ -328,23 +329,57 @@ img {
   from { opacity: 0; }
 }
 
+/* Smoke frame artwork (1448x1086), scaled to fit while keeping its proportions. */
 .notice {
-  max-width: 42rem;
-  text-align: center;
-  text-wrap: balance;
+  position: relative;
+  width: min(100%, 760px, calc(88dvh * 1448 / 1086));
+  aspect-ratio: 1448 / 1086;
+  container-type: inline-size;
   animation: fade-up 0.5s ease-out;
 }
 
+/* Dark purple panel filling the frame's opening; its edges tuck under the smoke. */
+.notice::before {
+  content: "";
+  position: absolute;
+  inset: 15% 10% 12% 10%;
+  border-radius: 24% / 36%;
+  background: rgba(30, 16, 54, 0.72);
+}
+
+.notice-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Text area kept inside the smoke border (the bottom-right cloud reaches furthest in). */
+.notice-body {
+  position: absolute;
+  z-index: 1;
+  inset: 21% 23% 29% 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .notice p {
-  margin: 0 0 8px;
-  font-size: clamp(1.1rem, 2.2vw, 1.4rem);
-  line-height: 1.5;
+  margin: 0 0 0.45em;
+  font-size: clamp(0.85rem, 3.1cqw, 1.3rem);
+  line-height: 1.4;
   color: var(--parchment);
-  text-shadow: 0 0 18px rgba(14, 6, 30, 0.95), 0 1px 2px rgba(14, 6, 30, 0.8);
+  text-shadow: 0 1px 6px rgba(14, 6, 30, 0.8);
 }
 
 .notice .line-btn {
-  margin-top: 24px;
+  margin-top: clamp(4px, 2.4cqw, 20px);
+  padding: 6px;
+  font-size: clamp(0.8rem, 2.3cqw, 1rem);
 }
 /* ================= Start screen ================= */
 
