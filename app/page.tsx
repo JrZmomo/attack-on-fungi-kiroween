@@ -335,8 +335,41 @@ interface StartScreenProps {
 }
 
 function StartScreen({ muted, onToggleMute, onStart }: StartScreenProps) {
+  const sceneRef = useRef<HTMLElement | null>(null);
+
+  // Mouse parallax: only on hover-capable fine pointers, never under reduced motion.
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const x = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
+      const y = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        scene.style.setProperty("--mx", x.toFixed(3));
+        scene.style.setProperty("--my", y.toFixed(3));
+      });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
-    <section className="screen start">
+    <section className="screen start" ref={sceneRef}>
+      <div className="parallax" aria-hidden="true">
+        <div className="layer layer-bg" />
+        <img className="start-bat" src="/images/bat.png" alt="" draggable={false} />
+        <div className="layer layer-rear" />
+        <div className="layer layer-mid" />
+        <div className="layer layer-fore" />
+      </div>
       <MuteButton muted={muted} onToggle={onToggleMute} className="corner" />
 
       <div className="title-block">

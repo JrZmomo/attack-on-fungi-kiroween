@@ -387,7 +387,75 @@ img {
   position: absolute;
   inset: 0;
   max-width: none;
-  background: #1d1236 url("/images/start-background.png") center / cover no-repeat;
+  overflow: hidden;
+  background: #1d1236;
+  --mx: 0;
+  --my: 0;
+}
+
+/* Parallax scene. Every layer shares the same oversized box and cover sizing,
+   so they line up at rest; the 24px bleed hides edges at the max 22px shift. */
+.parallax {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.layer {
+  --depth: 0px;
+  position: absolute;
+  inset: -24px;
+  background: center / cover no-repeat;
+  transform: translate3d(calc(var(--mx) * var(--depth) * -1), calc(var(--my) * var(--depth) * -1), 0);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
+  will-change: transform;
+}
+
+.layer-bg {
+  background-image: url("/images/background.png");
+  transform: none;
+  will-change: auto;
+}
+.layer-rear {
+  --depth: 6px;
+  background-image: url("/images/01_rearlayer.png");
+}
+.layer-mid {
+  --depth: 12px;
+  background-image: url("/images/02_midground.png");
+}
+.layer-fore {
+  --depth: 22px;
+  background-image: url("/images/03_foreground.png");
+}
+
+.start-bat {
+  position: absolute;
+  top: 4%;
+  left: 62%;
+  width: clamp(110px, 14vw, 240px);
+  height: auto;
+  animation: bat-float 7s ease-in-out infinite alternate;
+}
+
+@keyframes bat-float {
+  0% {
+    transform: translate3d(-28px, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(0, 8px, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(28px, 0, 0) rotate(3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-bat {
+    animation: none;
+  }
 }
 
 /* Sits in the open night sky left of the mushrooms. */
