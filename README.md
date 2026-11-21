@@ -9,8 +9,8 @@ A single-player Halloween browser game. Grow mushrooms across a night garden, co
 ## Gameplay
 
 - The garden starts with 5 spores at random spots on the open ground. Click a mushroom to grow it one stage: spore → bud → young → mature.
-- When a mushroom first matures, it spreads 1–4 spores to free nearby spots in any of 8 directions. At most 24 mushrooms can be on the field.
-- Click a mature mushroom to collect it into the 3-slot stack at the bottom. If it matches the previous one, the pair clears and summons a Halloween visitor:
+- Click a mature mushroom to collect it into the 3-slot stack at the bottom. Collecting it spreads 1–4 spores to free nearby spots in any of 8 directions. At most 24 mushrooms can be on the field.
+- If the collected mushroom matches the previous one, the pair clears and summons a Halloween visitor:
 
   | Mushroom         | Event        |
   | ---------------- | ------------ |

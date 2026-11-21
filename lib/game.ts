@@ -126,7 +126,7 @@ function spread(state: GameState, parent: Mushroom, f: Field): GameState {
  * Put a mature mushroom on the stack. A pair of matching newest items clears
  * and summons its event; a full stack after that loses the run.
  */
-function collect(state: GameState, m: Mushroom): GameState {
+function collect(state: GameState, m: Mushroom, f: Field): GameState {
   let stack = [...state.stack, m.species];
   let summons = state.summons;
   let nextId = state.nextId;
@@ -137,7 +137,7 @@ function collect(state: GameState, m: Mushroom): GameState {
   const counts = summonCounts(summons);
   const won = state.goals.every((g) => counts[g.species] >= g.need);
   const status = stack.length >= STACK_SIZE ? "lost" : won ? "won" : "playing";
-  return {
+  const next: GameState = {
     ...state,
     mushrooms: state.mushrooms.filter((x) => x.id !== m.id),
     stack,
@@ -146,19 +146,20 @@ function collect(state: GameState, m: Mushroom): GameState {
     nextId,
     status,
   };
+  // Collecting a mature mushroom releases its spores around the spot it left.
+  return status === "playing" ? spread(next, m, f) : next;
 }
 
 /**
- * Click on a mushroom: grow it one stage, or collect it if mature. Spreading
- * happens only on the step into maturity. Returns the same object when nothing changes.
+ * Click on a mushroom: grow it one stage, or collect it if mature (which also
+ * spreads its spores). Returns the same object when nothing changes.
  */
 export function clickMushroom(state: GameState, id: number, f: Field): GameState {
   if (state.status !== "playing") return state;
   const m = state.mushrooms.find((x) => x.id === id);
   if (!m) return state;
-  if (m.stage === 3) return collect(state, m);
+  if (m.stage === 3) return collect(state, m, f);
 
   const grown: Mushroom = { ...m, stage: (m.stage + 1) as Stage };
-  const next = { ...state, mushrooms: state.mushrooms.map((x) => (x.id === id ? grown : x)) };
-  return grown.stage === 3 ? spread(next, grown, f) : next;
+  return { ...state, mushrooms: state.mushrooms.map((x) => (x.id === id ? grown : x)) };
 }

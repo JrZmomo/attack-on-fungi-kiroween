@@ -59,12 +59,14 @@ function pickSpot(taken: Spot[]): Spot {
   return spot;
 }
 
-/** Field box and mushroom size in px. The size matches `--m` on `.field` in globals.css. */
+/** Field box and mushroom size in px. The size matches `--m` on `.screen.game` in globals.css. */
 function measureField(el: HTMLElement | null): Field | null {
-  if (!el) return null;
+  const screen = el?.parentElement;
+  if (!el || !screen) return null;
   const { width: w, height: h } = el.getBoundingClientRect();
+  const s = screen.getBoundingClientRect();
   if (w === 0 || h === 0) return null;
-  return { w, h, size: Math.min(h * 0.18, w * 0.2) };
+  return { w, h, size: Math.min(s.height * 0.21, s.width * 0.35) };
 }
 
 /** Movement speeds in px per second (per axis for the ghost, so it travels at 45°). */

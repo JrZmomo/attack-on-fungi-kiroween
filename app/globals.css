@@ -541,6 +541,8 @@ img {
   inset: 0;
   max-width: none;
   container-type: size;
+  /* Mushroom sprite size; keep in sync with measureField() in page.tsx. */
+  --m: min(21cqh, 35cqw);
   background: #1c1424 url("/images/game-background.png") center / cover no-repeat;
 }
 
@@ -599,21 +601,19 @@ img {
 
 /*
  * Open ground between the goals and the stack. Mushroom positions are fractions
- * of this box, measured at their foot point.
+ * of this box, measured at their foot point, so the top edge leaves a full
+ * sprite height below the goals.
  */
 .field {
   position: absolute;
   z-index: 1;
-  left: 7%;
-  right: 7%;
-  top: 24%;
-  bottom: 19%;
-  container-type: size;
+  left: 5%;
+  right: 5%;
+  top: calc(86px + var(--m));
+  bottom: 13%;
 }
 
 .mushroom {
-  /* Sprite size; keep in sync with measureField() in page.tsx. */
-  --m: min(18cqh, 20cqw);
   position: absolute;
   width: var(--m);
   height: var(--m);
