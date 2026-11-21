@@ -66,7 +66,7 @@ function measureField(el: HTMLElement | null): Field | null {
   const { width: w, height: h } = el.getBoundingClientRect();
   const s = screen.getBoundingClientRect();
   if (w === 0 || h === 0) return null;
-  return { w, h, size: Math.min(s.height * 0.21, s.width * 0.35) };
+  return { w, h, size: Math.min(s.height * 0.155, s.width * 0.26) };
 }
 
 /** Movement speeds in px per second (per axis for the ghost, so it travels at 45°). */

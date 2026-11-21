@@ -542,7 +542,9 @@ img {
   max-width: none;
   container-type: size;
   /* Mushroom sprite size; keep in sync with measureField() in page.tsx. */
-  --m: min(21cqh, 35cqw);
+  --m: min(15.5cqh, 26cqw);
+  /* Stack slot size; the field ends above the stack. */
+  --slot: clamp(87px, 15cqmin, 126px);
   background: #1c1424 url("/images/game-background.png") center / cover no-repeat;
 }
 
@@ -553,7 +555,8 @@ img {
   top: max(14px, 3cqh);
   left: 50%;
   translate: -50% 0;
-  padding: 0 clamp(16px, 3cqw, 36px) 10px;
+  width: max-content;
+  padding: 0 clamp(10px, 3cqw, 36px) 10px;
   border-bottom: 1px solid var(--gold-faint);
   /* Soft wash so the icons read over bright leaves. */
   background: radial-gradient(ellipse at 50% 50%, rgba(14, 8, 24, 0.6), transparent 72%);
@@ -564,19 +567,19 @@ img {
   padding: 0;
   list-style: none;
   display: flex;
-  gap: clamp(18px, 4cqw, 40px);
+  gap: clamp(18px, 5cqw, 56px);
 }
 
 .goal {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   transition: opacity 0.4s ease;
 }
 
 .goal img {
-  width: clamp(38px, 7cqmin, 56px);
-  height: clamp(38px, 7cqmin, 56px);
+  width: clamp(57px, 10.5cqmin, 84px);
+  height: clamp(57px, 10.5cqmin, 84px);
   object-fit: contain;
   filter: brightness(0.92) saturate(0.88) drop-shadow(0 4px 6px rgba(4, 6, 16, 0.6));
 }
@@ -584,7 +587,7 @@ img {
 .goal span {
   min-width: 1ch;
   font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-size: 2.1rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--parchment);
@@ -609,8 +612,8 @@ img {
   z-index: 1;
   left: 5%;
   right: 5%;
-  top: calc(86px + var(--m));
-  bottom: 13%;
+  top: calc(124px + var(--m));
+  bottom: calc(max(16px, 3cqh) + var(--slot) + 8px);
 }
 
 .mushroom {
@@ -711,12 +714,12 @@ img {
   padding: 0;
   list-style: none;
   display: flex;
-  gap: clamp(10px, 2cqw, 18px);
+  gap: clamp(14px, 3cqw, 27px);
 }
 
 .slot {
-  width: clamp(58px, 10cqmin, 84px);
-  height: clamp(58px, 10cqmin, 84px);
+  width: var(--slot);
+  height: var(--slot);
   display: grid;
   place-items: center;
   border: 1px solid var(--gold-faint);
