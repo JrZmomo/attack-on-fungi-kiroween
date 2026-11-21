@@ -536,155 +536,126 @@ img {
 
 /* ================= Game screen ================= */
 
-/*
- * The background is drawn with `cover`, so its rendered box is
- * max(container width, container height * image ratio) wide. `--frame-w/h`
- * reproduce that box with container units, letting the planting grid be placed
- * in image coordinates that stay locked to the artwork at any viewport size.
- */
 .screen.game {
-  --ratio: (1672 / 941);
-  --frame-w: max(100cqw, 100cqh * var(--ratio));
-  --frame-h: max(100cqh, 100cqw / var(--ratio));
-  /*
-   * Planting columns centred on the soil patches at x = 32.3 / 44.2 / 56.8 / 69.6 %
-   * of the image (12.4% apart). Columns narrow to fit the visible width on portrait screens.
-   */
-  --col: min(var(--frame-w) * 0.124, 23.5cqw);
-  --garden-w: calc(var(--col) * 4);
-  --garden-h: calc(var(--frame-h) * 0.551);
-  /* Square sprite box: never wider than a column or taller than the tightest row gap. */
-  --slot: min(var(--col), var(--frame-h) * 0.132);
   position: absolute;
   inset: 0;
   max-width: none;
   container-type: size;
-  background: #2a1d3f url("/images/game-background.png") center / cover no-repeat;
+  background: #1c1424 url("/images/game-background.png") center / cover no-repeat;
 }
 
-.ground {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--frame-w);
-  height: var(--frame-h);
-  translate: -50% -50%;
-  pointer-events: none;
-}
-
+/* Goals: each target item and how many are still needed. */
 .hud {
   position: absolute;
   z-index: 4;
   top: max(14px, 3cqh);
   left: 50%;
   translate: -50% 0;
-  width: min(var(--garden-w) * 1.1, 92cqw);
+  padding: 0 clamp(16px, 3cqw, 36px) 10px;
+  border-bottom: 1px solid var(--gold-faint);
+  /* Soft wash so the icons read over bright leaves. */
+  background: radial-gradient(ellipse at 50% 50%, rgba(14, 8, 24, 0.6), transparent 72%);
+}
+
+.goals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: clamp(18px, 4cqw, 40px);
+}
+
+.goal {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 0 2px 10px;
-  border-bottom: 1px solid var(--gold-faint);
+  gap: 8px;
+  transition: opacity 0.4s ease;
+}
+
+.goal img {
+  width: clamp(38px, 7cqmin, 56px);
+  height: clamp(38px, 7cqmin, 56px);
+  object-fit: contain;
+  filter: brightness(0.92) saturate(0.88) drop-shadow(0 4px 6px rgba(4, 6, 16, 0.6));
+}
+
+.goal span {
+  min-width: 1ch;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--parchment);
   text-shadow: 0 0 14px rgba(20, 8, 40, 0.9);
 }
 
-.timer {
-  min-width: 4.4ch;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums lining-nums;
-  color: var(--parchment);
+.goal.done {
+  opacity: 0.55;
 }
 
-.progress {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.progress .bar {
-  flex: 1;
-  height: 1px;
-  background: rgba(235, 226, 203, 0.16);
-}
-
-.progress .fill {
-  height: 100%;
-  background: linear-gradient(90deg, rgba(200, 166, 94, 0.4), var(--gold));
-  box-shadow: 0 0 8px rgba(200, 166, 94, 0.7);
-  transition: width 0.5s ease;
-}
-
-.progress span {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  letter-spacing: 0.03em;
-  font-variant-numeric: tabular-nums lining-nums;
-  color: var(--parchment-dim);
-  white-space: nowrap;
+.goal.done span {
+  color: var(--gold);
 }
 
 /*
- * Invisible 4x4 planting grid (percentages are of the image frame). Each row's
- * bottom edge, where mushrooms stand, is at y = 35 / 48.6 / 61.7 / 77.1 %.
+ * Open ground between the goals and the stack. Mushroom positions are fractions
+ * of this box, measured at their foot point.
  */
-.garden {
+.field {
   position: absolute;
   z-index: 1;
-  left: 50.9%;
-  top: 22%;
-  width: var(--garden-w);
-  height: var(--garden-h);
-  translate: -50% 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: 13fr 13.6fr 13.1fr 15.4fr;
-  pointer-events: auto;
+  left: 7%;
+  right: 7%;
+  top: 24%;
+  bottom: 19%;
+  container-type: size;
 }
 
-/* No transforms on tiles, so event sprites can overlap neighbouring slots. */
-.tile {
-  position: relative;
+.mushroom {
+  /* Sprite size; keep in sync with measureField() in page.tsx. */
+  --m: min(18cqh, 20cqw);
+  position: absolute;
+  width: var(--m);
+  height: var(--m);
+  translate: -50% -100%;
   padding: 0;
   font: inherit;
   background: none;
   border: none;
   outline: none;
-  cursor: default;
-}
-
-.tile.growable {
   cursor: pointer;
 }
 
+.mushroom:disabled {
+  cursor: default;
+}
+
 /* Contact shadow, sized by growth stage. */
-.tile[data-stage]::before {
+.mushroom::before {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 3%;
-  width: calc(var(--slot) * var(--shadow, 0.34));
-  height: calc(var(--slot) * 0.11);
+  bottom: -2%;
+  width: calc(var(--m) * var(--shadow, 0.34));
+  height: calc(var(--m) * 0.11);
   translate: -50% 0;
   border-radius: 50%;
   background: radial-gradient(ellipse, rgba(6, 4, 2, 0.7), transparent 70%);
   transition: width 0.3s ease;
 }
 
-.tile[data-stage="1"] { --shadow: 0.46; }
-.tile[data-stage="2"] { --shadow: 0.6; }
-.tile[data-stage="3"] { --shadow: 0.76; }
+.mushroom[data-stage="1"] { --shadow: 0.46; }
+.mushroom[data-stage="2"] { --shadow: 0.6; }
+.mushroom[data-stage="3"] { --shadow: 0.76; }
 
-/* Growable mushrooms sit in a soft pool of lantern light. */
-.tile.growable::after {
+/* Growing mushrooms sit in a soft pool of lantern light. */
+.mushroom.growable::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 0;
-  width: calc(var(--slot) * 0.86);
-  height: calc(var(--slot) * 0.34);
+  bottom: -5%;
+  width: calc(var(--m) * 0.86);
+  height: calc(var(--m) * 0.34);
   translate: -50% 0;
   border-radius: 50%;
   background: radial-gradient(ellipse, rgba(var(--lantern), 0.3), transparent 70%);
@@ -692,7 +663,7 @@ img {
   animation: breathe 2.8s ease-in-out infinite;
 }
 
-.tile:focus-visible::before {
+.mushroom:focus-visible::before {
   box-shadow: 0 0 0 1px var(--gold);
 }
 
@@ -701,16 +672,14 @@ img {
   50% { opacity: 1; }
 }
 
-/* Sprite PNGs are pre-normalized (centred, shared bottom baseline). Each is a
-   square no larger than its slot, so neighbours never overlap; the 5% margin
-   leaves room for the grow animation. */
+/* Sprite PNGs are pre-normalized (centred, shared bottom baseline). */
 .sprite {
   position: absolute;
   z-index: 1;
   left: 50%;
-  bottom: 5%;
-  width: calc(var(--slot) * 0.9);
-  height: calc(var(--slot) * 0.9);
+  bottom: 0;
+  width: 92%;
+  height: 92%;
   translate: -50% 0;
   object-fit: contain;
   object-position: center bottom;
@@ -721,7 +690,7 @@ img {
   transform-origin: 50% 92%;
 }
 
-.tile.growable:hover .sprite {
+.mushroom:not(:disabled):hover .sprite {
   filter: brightness(1.05) saturate(0.95) drop-shadow(0 0 10px rgba(var(--lantern), 0.35));
 }
 
@@ -731,6 +700,38 @@ img {
   100% { transform: scale(1); }
 }
 
+/* Three-slot collection stack. */
+.stack {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: max(16px, 3cqh);
+  translate: -50% 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: clamp(10px, 2cqw, 18px);
+}
+
+.slot {
+  width: clamp(58px, 10cqmin, 84px);
+  height: clamp(58px, 10cqmin, 84px);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold-faint);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 10, 34, 0.6), rgba(20, 10, 34, 0.3));
+  box-shadow: inset 0 0 14px rgba(4, 6, 16, 0.6);
+}
+
+.slot img {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+  filter: brightness(0.92) saturate(0.88);
+  animation: grow 0.35s ease-out;
+}
 /* Halloween events: large decorations at random screen spots, purely visual. */
 .events {
   /* Event size; keep in sync with eventBounds() in page.tsx. */
@@ -990,12 +991,6 @@ img {
   html,
   body {
     font-size: 16px;
-  }
-  .hud {
-    gap: 14px;
-  }
-  .timer {
-    font-size: 1.4rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

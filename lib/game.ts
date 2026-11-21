@@ -1,31 +1,52 @@
 import { SPECIES, type Species, type Stage } from "./assets";
 
-export const SIZE = 4;
-export const TILE_COUNT = SIZE * SIZE;
+export const MAX_MUSHROOMS = 24;
+export const STACK_SIZE = 3;
+/** Spores sown on an empty field (at the start and whenever it empties). */
+export const RESPAWN_COUNT = 5;
+const GOAL_KINDS = 3;
+const GOAL_NEED = 2;
 
-export interface Tile {
-  /** Pre-assigned species; only revealed once a spore appears (stage !== null). */
+export interface Mushroom {
+  id: number;
   species: Species;
-  /** null = empty land. */
-  stage: Stage | null;
+  stage: Stage;
+  /** Foot point as a fraction (0-1) of the field box. */
+  x: number;
+  y: number;
 }
 
-export interface Combo {
-  /** Unique key of the adjacent pair, e.g. "h:4-5" or "v:4-8". */
-  key: string;
+export interface Summon {
+  id: number;
   species: Species;
-  /** The two adjacent tile indices. */
-  tiles: [number, number];
+}
+
+export interface Goal {
+  species: Species;
+  need: number;
 }
 
 export interface GameState {
-  tiles: Tile[];
-  /** Keys of combos that already triggered this game. */
-  comboKeys: string[];
-  combos: Combo[];
+  mushrooms: Mushroom[];
+  /** Collected mature mushrooms, oldest first. */
+  stack: Species[];
+  goals: Goal[];
+  /** Every event item spawned this run. */
+  summons: Summon[];
+  collected: number;
+  nextId: number;
+  status: "playing" | "won" | "lost";
+}
+
+/** Field size and mushroom sprite size in px, measured on screen; used only for spacing. */
+export interface Field {
+  w: number;
+  h: number;
+  size: number;
 }
 
 const rand = (n: number) => Math.floor(Math.random() * n);
+const randomSpecies = () => SPECIES[rand(SPECIES.length)];
 
 function shuffle<T>(items: T[]): T[] {
   const a = items.slice();
@@ -36,119 +57,108 @@ function shuffle<T>(items: T[]): T[] {
   return a;
 }
 
-/** All 24 horizontally or vertically adjacent pairs on a 4x4 board. */
-export const PAIRS: Omit<Combo, "species">[] = (() => {
-  const pairs: Omit<Combo, "species">[] = [];
-  for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c < SIZE; c++) {
-      const i = r * SIZE + c;
-      if (c < SIZE - 1) pairs.push({ key: `h:${i}-${i + 1}`, tiles: [i, i + 1] });
-      if (r < SIZE - 1) pairs.push({ key: `v:${i}-${i + SIZE}`, tiles: [i, i + SIZE] });
-    }
-  }
-  return pairs;
-})();
-
-/** Random species everywhere, one guaranteed matching adjacent pair, one random starting spore. */
+/** Empty field (it is sown once it is on screen and can be measured) with random goals. */
 export function createGame(): GameState {
-  const tiles: Tile[] = Array.from({ length: TILE_COUNT }, () => ({
-    species: SPECIES[rand(SPECIES.length)],
-    stage: null,
-  }));
-
-  const pair = PAIRS[rand(PAIRS.length)];
-  const species = SPECIES[rand(SPECIES.length)];
-  for (const i of pair.tiles) tiles[i].species = species;
-
-  tiles[rand(TILE_COUNT)].stage = 0;
-
-  return { tiles, comboKeys: [], combos: [] };
+  const goals = shuffle([...SPECIES])
+    .slice(0, GOAL_KINDS)
+    .map((species) => ({ species, need: GOAL_NEED }));
+  return { mushrooms: [], stack: [], goals, summons: [], collected: 0, nextId: 1, status: "playing" };
 }
 
-/** Neighbours in all 8 directions (orthogonal and diagonal). */
-export function neighbors(index: number): number[] {
-  const r = Math.floor(index / SIZE);
-  const c = index % SIZE;
-  const out: number[] = [];
-  for (let dr = -1; dr <= 1; dr++) {
-    for (let dc = -1; dc <= 1; dc++) {
-      if (dr === 0 && dc === 0) continue;
-      const nr = r + dr;
-      const nc = c + dc;
-      if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) out.push(nr * SIZE + nc);
+/** Event items summoned so far, per species. */
+export function summonCounts(summons: Summon[]): Record<Species, number> {
+  const counts = Object.fromEntries(SPECIES.map((s) => [s, 0])) as Record<Species, number>;
+  for (const s of summons) counts[s.species]++;
+  return counts;
+}
+
+/** Fits inside the field and keeps clear of every other mushroom. */
+function isFree(x: number, y: number, mushrooms: Mushroom[], f: Field): boolean {
+  const px = x * f.w;
+  const py = y * f.h;
+  const half = f.size / 2;
+  if (px < half || px > f.w - half || py < 0 || py > f.h) return false;
+  const gap = f.size * 0.85;
+  return mushrooms.every((m) => Math.hypot(m.x * f.w - px, m.y * f.h - py) >= gap);
+}
+
+/** Add up to `count` spores at random free spots anywhere on the field. */
+function sow(state: GameState, count: number, f: Field): GameState {
+  const mushrooms = state.mushrooms.slice();
+  let nextId = state.nextId;
+  for (let n = 0; n < count && mushrooms.length < MAX_MUSHROOMS; n++) {
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const x = Math.random();
+      const y = Math.random();
+      if (!isFree(x, y, mushrooms, f)) continue;
+      mushrooms.push({ id: nextId++, species: randomSpecies(), stage: 0, x, y });
+      break;
     }
   }
-  return out;
+  return { ...state, mushrooms, nextId };
 }
 
-/** Place 1-4 stage-0 spores on random empty neighbours. Never overwrites existing mushrooms. */
-export function spreadSpores(tiles: Tile[], index: number): Tile[] {
-  const empty = neighbors(index).filter((n) => tiles[n].stage === null);
-  const count = 1 + rand(4);
-  const next = tiles.slice();
-  for (const n of shuffle(empty).slice(0, count)) next[n] = { ...next[n], stage: 0 };
-  return next;
+/** Sow a fresh batch of spores if the field is empty and the run is still going. */
+export function reseed(state: GameState, f: Field): GameState {
+  if (state.status !== "playing" || state.mushrooms.length > 0) return state;
+  return sow(state, RESPAWN_COUNT, f);
+}
+
+/** Drop 1-4 spores on free spots around `parent`, one per direction (8 directions). */
+function spread(state: GameState, parent: Mushroom, f: Field): GameState {
+  const mushrooms = state.mushrooms.slice();
+  let nextId = state.nextId;
+  let left = 1 + rand(4);
+  for (const dir of shuffle([0, 1, 2, 3, 4, 5, 6, 7])) {
+    if (left === 0 || mushrooms.length >= MAX_MUSHROOMS) break;
+    const angle = (dir * Math.PI) / 4 + (Math.random() - 0.5) * 0.4;
+    const dist = f.size * (1 + Math.random() * 0.35);
+    const x = parent.x + (Math.cos(angle) * dist) / f.w;
+    const y = parent.y + (Math.sin(angle) * dist) / f.h;
+    if (!isFree(x, y, mushrooms, f)) continue;
+    mushrooms.push({ id: nextId++, species: randomSpecies(), stage: 0, x, y });
+    left--;
+  }
+  return { ...state, mushrooms, nextId };
 }
 
 /**
- * Random spreading can leave empty land that no remaining mushroom will ever
- * reach. If nothing is left to grow but land is still empty, sprout one spore
- * next to an existing mushroom so the garden can always be completed.
+ * Put a mature mushroom on the stack. A pair of matching newest items clears
+ * and summons its event; a full stack after that loses the run.
  */
-function ensureProgress(tiles: Tile[]): Tile[] {
-  const canGrow = tiles.some((t) => t.stage !== null && t.stage < 3);
-  if (canGrow) return tiles;
-  const candidates = tiles
-    .map((t, i) => i)
-    .filter((i) => tiles[i].stage === null && neighbors(i).some((n) => tiles[n].stage !== null));
-  if (candidates.length === 0) return tiles;
-  const next = tiles.slice();
-  const i = candidates[rand(candidates.length)];
-  next[i] = { ...next[i], stage: 0 };
-  return next;
-}
-
-/** Adjacent pairs touching `index` that are both mature, same species, and not yet triggered. */
-export function findNewCombos(tiles: Tile[], index: number, triggered: string[]): Combo[] {
-  const found: Combo[] = [];
-  for (const pair of PAIRS) {
-    if (!pair.tiles.includes(index) || triggered.includes(pair.key)) continue;
-    const [a, b] = pair.tiles.map((i) => tiles[i]);
-    if (a.stage === 3 && b.stage === 3 && a.species === b.species) {
-      found.push({ ...pair, species: a.species });
-    }
+function collect(state: GameState, m: Mushroom): GameState {
+  let stack = [...state.stack, m.species];
+  let summons = state.summons;
+  let nextId = state.nextId;
+  if (stack.length >= 2 && stack[stack.length - 1] === stack[stack.length - 2]) {
+    stack = stack.slice(0, -2);
+    summons = [...summons, { id: nextId++, species: m.species }];
   }
-  return found;
-}
-
-export function isVictory(tiles: Tile[]): boolean {
-  return tiles.every((t) => t.stage === 3);
-}
-
-export function matureCount(tiles: Tile[]): number {
-  return tiles.filter((t) => t.stage === 3).length;
-}
-
-/**
- * Advance the mushroom at `index` by one stage. Returns the same state object
- * when nothing changes (empty tile or already mature). Spreading and combo
- * detection happen only on the transition into stage 3, so they run once per tile.
- */
-export function growTile(state: GameState, index: number): GameState {
-  const tile = state.tiles[index];
-  if (tile.stage === null || tile.stage === 3) return state;
-
-  const stage = (tile.stage + 1) as Stage;
-  let tiles = state.tiles.slice();
-  tiles[index] = { ...tile, stage };
-
-  if (stage !== 3) return { ...state, tiles };
-
-  tiles = ensureProgress(spreadSpores(tiles, index));
-  const newCombos = findNewCombos(tiles, index, state.comboKeys);
+  const counts = summonCounts(summons);
+  const won = state.goals.every((g) => counts[g.species] >= g.need);
+  const status = stack.length >= STACK_SIZE ? "lost" : won ? "won" : "playing";
   return {
-    tiles,
-    comboKeys: [...state.comboKeys, ...newCombos.map((c) => c.key)],
-    combos: [...state.combos, ...newCombos],
+    ...state,
+    mushrooms: state.mushrooms.filter((x) => x.id !== m.id),
+    stack,
+    summons,
+    collected: state.collected + 1,
+    nextId,
+    status,
   };
+}
+
+/**
+ * Click on a mushroom: grow it one stage, or collect it if mature. Spreading
+ * happens only on the step into maturity. Returns the same object when nothing changes.
+ */
+export function clickMushroom(state: GameState, id: number, f: Field): GameState {
+  if (state.status !== "playing") return state;
+  const m = state.mushrooms.find((x) => x.id === id);
+  if (!m) return state;
+  if (m.stage === 3) return collect(state, m);
+
+  const grown: Mushroom = { ...m, stage: (m.stage + 1) as Stage };
+  const next = { ...state, mushrooms: state.mushrooms.map((x) => (x.id === id ? grown : x)) };
+  return grown.stage === 3 ? spread(next, grown, f) : next;
 }

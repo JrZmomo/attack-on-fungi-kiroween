@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ALL_IMAGE_SRCS, EVENTS, MUSIC_SRC, SPECIES, mushroomSrc, type Species } from "@/lib/assets";
 import {
-  TILE_COUNT,
+  STACK_SIZE,
+  clickMushroom,
   createGame,
-  growTile,
-  isVictory,
-  matureCount,
-  type Combo,
+  reseed,
+  summonCounts,
+  type Field,
   type GameState,
 } from "@/lib/game";
 
@@ -45,25 +45,26 @@ function eventBounds() {
   return { w, h, size, half, minX: half, maxX: w - half, minY: Math.max(90, half), maxY: h - half };
 }
 
-/**
- * Pick a random on-screen spot for a Halloween event, trying to keep it off the
- * planting area and away from earlier events so mushrooms stay visible.
- */
-function pickSpot(garden: DOMRect | undefined, taken: Spot[]): Spot {
+/** Pick a random on-screen spot for a Halloween event, away from earlier events. */
+function pickSpot(taken: Spot[]): Spot {
   const { w, h, size, half, minY, maxY } = eventBounds();
   let spot: Spot = { x: 50, y: 50 };
   for (let attempt = 0; attempt < 60; attempt++) {
     const px = half + Math.random() * (w - size);
     const py = minY + Math.random() * (maxY - minY);
     spot = { x: (px / w) * 100, y: (py / h) * 100 };
-    const onGarden =
-      garden !== undefined &&
-      px + half > garden.left && px - half < garden.right &&
-      py + half > garden.top && py - half < garden.bottom;
     const crowded = taken.some((t) => Math.hypot(((t.x - spot.x) / 100) * w, ((t.y - spot.y) / 100) * h) < size * 0.8);
-    if (!onGarden && !crowded) break;
+    if (!crowded) break;
   }
   return spot;
+}
+
+/** Field box and mushroom size in px. The size matches `--m` on `.field` in globals.css. */
+function measureField(el: HTMLElement | null): Field | null {
+  if (!el) return null;
+  const { width: w, height: h } = el.getBoundingClientRect();
+  if (w === 0 || h === 0) return null;
+  return { w, h, size: Math.min(h * 0.18, w * 0.2) };
 }
 
 /** Movement speeds in px per second (per axis for the ghost, so it travels at 45°). */
@@ -107,28 +108,21 @@ function motionVars(species: Species, spot: Spot): React.CSSProperties {
   return vars as React.CSSProperties;
 }
 
-function countBySpecies(combos: Combo[]): Record<Species, number> {
-  const counts = Object.fromEntries(SPECIES.map((s) => [s, 0])) as Record<Species, number>;
-  for (const c of combos) counts[c.species]++;
-  return counts;
-}
-
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("start");
   const [game, setGame] = useState<GameState>(() => createGame());
-  const [elapsed, setElapsed] = useState(0);
   const [finalTime, setFinalTime] = useState(0);
   const [best, setBest] = useState<number | null>(null);
   const [newBest, setNewBest] = useState(false);
   const [muted, setMuted] = useState(false);
-  // True once all 16 tiles are mature: the timer stops and the board stays up briefly.
-  const [finished, setFinished] = useState(false);
+  // Won or lost: the field stays up briefly before the results.
+  const finished = game.status !== "playing";
 
-  const [eventSpots, setEventSpots] = useState<Record<string, PlacedEvent>>({});
+  const [eventSpots, setEventSpots] = useState<Record<number, PlacedEvent>>({});
 
   const startRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const gardenRef = useRef<HTMLDivElement | null>(null);
+  const fieldRef = useRef<HTMLDivElement | null>(null);
 
   // Load best time and warm the image cache once on the client.
   useEffect(() => {
@@ -140,12 +134,13 @@ export default function Home() {
     }
   }, []);
 
-  // Timer runs only while playing.
+  // Sow spores whenever the field is empty mid-run (also the opening spores).
   useEffect(() => {
-    if (screen !== "game" || finished) return;
-    const id = window.setInterval(() => setElapsed(performance.now() - startRef.current), 100);
-    return () => window.clearInterval(id);
-  }, [screen, finished]);
+    if (screen !== "game" && screen !== "instructions") return;
+    if (game.status !== "playing" || game.mushrooms.length > 0) return;
+    const field = measureField(fieldRef.current);
+    if (field) setGame((g) => reseed(g, field));
+  }, [screen, game]);
 
   // Start music as soon as the app opens. Browsers usually block audio until the
   // first user interaction, so fall back to starting on the first tap or key press.
@@ -209,7 +204,6 @@ export default function Home() {
 
   const beginPlay = () => {
     startRef.current = performance.now();
-    setElapsed(0);
     setScreen("game");
     startMusic();
   };
@@ -217,15 +211,12 @@ export default function Home() {
   const openInstructions = () => {
     setGame(createGame());
     setEventSpots({});
-    setFinished(false);
-    setElapsed(0);
     setScreen("instructions");
   };
 
   const playAgain = () => {
     setGame(createGame());
     setEventSpots({});
-    setFinished(false);
     setNewBest(false);
     beginPlay();
   };
@@ -236,34 +227,33 @@ export default function Home() {
     startMusic();
   };
 
-  const handleTileClick = (index: number) => {
+  const handleMushroomClick = (id: number) => {
     if (screen !== "game") return;
-    const next = growTile(game, index);
+    const field = measureField(fieldRef.current);
+    if (!field) return;
+    const next = clickMushroom(game, id, field);
     if (next === game) return;
     setGame(next);
 
-    const fresh = next.combos.slice(game.combos.length);
+    const fresh = next.summons.slice(game.summons.length);
     if (fresh.length > 0) {
-      const garden = gardenRef.current?.getBoundingClientRect();
       const spots = { ...eventSpots };
-      for (const combo of fresh) {
-        const spot = pickSpot(garden, Object.values(spots));
-        spots[combo.key] = { ...spot, motion: motionVars(combo.species, spot) };
+      for (const summon of fresh) {
+        const spot = pickSpot(Object.values(spots));
+        spots[summon.id] = { ...spot, motion: motionVars(summon.species, spot) };
       }
       setEventSpots(spots);
     }
 
-    if (isVictory(next.tiles)) {
+    if (next.status !== "playing") {
       const time = performance.now() - startRef.current;
-      setElapsed(time);
       setFinalTime(time);
-      const isBest = best === null || time < best;
+      const isBest = next.status === "won" && (best === null || time < best);
       if (isBest) {
         setBest(time);
         window.localStorage.setItem(BEST_KEY, String(Math.round(time)));
       }
       setNewBest(isBest);
-      setFinished(true);
     }
   };
 
@@ -278,12 +268,11 @@ export default function Home() {
       {(screen === "instructions" || screen === "game") && (
         <GameScreen
           game={game}
-          elapsed={elapsed}
           muted={muted}
           onToggleMute={toggleMute}
-          onTileClick={handleTileClick}
+          onMushroomClick={handleMushroomClick}
           eventSpots={eventSpots}
-          gardenRef={gardenRef}
+          fieldRef={fieldRef}
         >
           {screen === "instructions" && <Instructions onDismiss={beginPlay} />}
         </GameScreen>
@@ -391,8 +380,8 @@ function Instructions({ onDismiss }: { onDismiss: () => void }) {
       <div className="notice">
         <img className="notice-frame" src="/images/instruction_frame.png" alt="" draggable={false} />
         <div className="notice-body">
-          <p>Click to grow. Mature mushrooms spread spores.</p>
-          <p>Two matching mushrooms summon something spooky.</p>
+          <p>Click to grow. Click a mature mushroom to collect it.</p>
+          <p>Collect two alike in a row to summon. Fill all three slots and the night is lost.</p>
           <button className="line-btn" onClick={onDismiss} autoFocus>
             Begin
           </button>
@@ -414,80 +403,76 @@ const PUFF_BLOBS = [
 
 interface GameScreenProps {
   game: GameState;
-  elapsed: number;
   muted: boolean;
   onToggleMute: () => void;
-  onTileClick: (index: number) => void;
-  eventSpots: Record<string, PlacedEvent>;
-  gardenRef: React.RefObject<HTMLDivElement | null>;
+  onMushroomClick: (id: number) => void;
+  eventSpots: Record<number, PlacedEvent>;
+  fieldRef: React.RefObject<HTMLDivElement | null>;
   children?: React.ReactNode;
 }
 
-function GameScreen({
-  game,
-  elapsed,
-  muted,
-  onToggleMute,
-  onTileClick,
-  eventSpots,
-  gardenRef,
-  children,
-}: GameScreenProps) {
-  const mature = matureCount(game.tiles);
+function GameScreen({ game, muted, onToggleMute, onMushroomClick, eventSpots, fieldRef, children }: GameScreenProps) {
+  const counts = summonCounts(game.summons);
+  const playing = game.status === "playing";
 
   return (
     <section className="screen game">
-      <header className="hud">
-        <div className="timer" aria-label="Time">
-          {formatTime(elapsed)}
-        </div>
-        <div className="progress" aria-label={`${mature} of ${TILE_COUNT} mature`}>
-          <div className="bar">
-            <div className="fill" style={{ width: `${(mature / TILE_COUNT) * 100}%` }} />
-          </div>
-          <span>
-            {mature} / {TILE_COUNT}
-          </span>
-        </div>
-        <MuteButton muted={muted} onToggle={onToggleMute} />
-      </header>
+      <MuteButton muted={muted} onToggle={onToggleMute} className="corner" />
 
-      <div className="ground">
-        <div className="garden" ref={gardenRef}>
-          {game.tiles.map((tile, i) => {
-            const growable = tile.stage !== null && tile.stage < 3;
+      <header className="hud">
+        <ul className="goals">
+          {game.goals.map((g) => {
+            const left = Math.max(0, g.need - counts[g.species]);
+            const event = EVENTS[g.species];
             return (
-              <button
-                key={i}
-                className={`tile${growable ? " growable" : ""}`}
-                data-stage={tile.stage ?? undefined}
-                onClick={() => onTileClick(i)}
-                disabled={!growable}
-                aria-label={tile.stage === null ? "Empty land" : `${tile.species} stage ${tile.stage + 1} of 4`}
+              <li
+                key={g.species}
+                className={`goal${left === 0 ? " done" : ""}`}
+                aria-label={`${event.name}: ${left === 0 ? "done" : `${left} left`}`}
               >
-                {tile.stage !== null && (
-                  <img
-                    key={tile.stage}
-                    className="sprite"
-                    src={mushroomSrc(tile.species, tile.stage)}
-                    alt=""
-                    draggable={false}
-                  />
-                )}
-              </button>
+                <img src={event.src} alt="" draggable={false} />
+                <span>{left === 0 ? "✓" : left}</span>
+              </li>
             );
           })}
-        </div>
+        </ul>
+      </header>
+
+      <div className="field" ref={fieldRef}>
+        {game.mushrooms.map((m) => (
+          <button
+            key={m.id}
+            className={`mushroom${m.stage < 3 ? " growable" : " ripe"}`}
+            data-stage={m.stage}
+            style={{ left: `${m.x * 100}%`, top: `${m.y * 100}%`, zIndex: Math.round(m.y * 1000) }}
+            onClick={() => onMushroomClick(m.id)}
+            disabled={!playing}
+            aria-label={m.stage < 3 ? `${m.species} stage ${m.stage + 1} of 4` : `Collect ${m.species}`}
+          >
+            <img key={m.stage} className="sprite" src={mushroomSrc(m.species, m.stage)} alt="" draggable={false} />
+          </button>
+        ))}
       </div>
 
+      <ol className="stack" aria-label="Collected">
+        {Array.from({ length: STACK_SIZE }, (_, i) => {
+          const species = game.stack[i];
+          return (
+            <li key={i} className="slot">
+              {species && <img key={species} src={mushroomSrc(species, 3)} alt={species} draggable={false} />}
+            </li>
+          );
+        })}
+      </ol>
+
       <div className="events">
-        {game.combos.map((combo) => {
-          const spot = eventSpots[combo.key];
+        {game.summons.map((summon) => {
+          const spot = eventSpots[summon.id];
           if (!spot) return null;
-          const event = EVENTS[combo.species];
+          const event = EVENTS[summon.species];
           return (
             <div
-              key={combo.key}
+              key={summon.id}
               className={`event-spawn ev-${event.kind}`}
               style={{ left: `${spot.x}%`, top: `${spot.y}%`, ...spot.motion }}
             >
@@ -533,24 +518,27 @@ interface ResultsProps {
 }
 
 function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: ResultsProps) {
-  const counts = countBySpecies(game.combos);
+  const counts = summonCounts(game.summons);
+  const won = game.status === "won";
   return (
     <section className="screen results">
       <div className="summary">
-        <h2 className="conquered">The Garden Has Been Conquered</h2>
-        <dl className="times">
-          <div>
-            <dt>Conquest Time</dt>
-            <dd>{formatTime(time)}</dd>
-          </div>
-          <div>
-            <dt>
-              Best Time
-              {newBest && <span className="badge">New</span>}
-            </dt>
-            <dd>{best !== null ? formatTime(best) : "-"}</dd>
-          </div>
-        </dl>
+        <h2 className="conquered">{won ? "The Garden Has Been Conquered" : "The Night Has Claimed the Garden"}</h2>
+        {won && (
+          <dl className="times">
+            <div>
+              <dt>Conquest Time</dt>
+              <dd>{formatTime(time)}</dd>
+            </div>
+            <div>
+              <dt>
+                Best Time
+                {newBest && <span className="badge">New</span>}
+              </dt>
+              <dd>{best !== null ? formatTime(best) : "-"}</dd>
+            </div>
+          </dl>
+        )}
         <dl className="event-counts">
           {SPECIES.map((s) => (
             <div key={s} title={EVENTS[s].plural}>
@@ -562,7 +550,7 @@ function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: Resul
           ))}
         </dl>
         <p className="tally">
-          {matureCount(game.tiles)} mushrooms grown · {game.combos.length} combos triggered
+          {game.collected} mushrooms collected · {game.summons.length} summoned
         </p>
         <div className="actions">
           <button className="line-btn" onClick={onPlayAgain}>

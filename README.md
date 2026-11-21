@@ -2,15 +2,15 @@
 
 *Conquer the garden before dawn.*
 
-A single-player Halloween browser game. Grow mushrooms, spread spores, and fill a 4×4 night garden as fast as you can.
+A single-player Halloween browser game. Grow mushrooms across a night garden, collect them in matching pairs, and summon the Halloween visitors you need as fast as you can.
 
 **Play:** https://attack-on-fungi-kiroween.vercel.app
 
 ## Gameplay
 
-- The garden starts with a single spore. Click a mushroom to grow it one stage: spore → bud → young → mature.
-- When a mushroom matures, it spreads 1–4 spores into random empty neighbouring cells, including diagonals.
-- Two matching mature mushrooms side by side (horizontally or vertically) summon a Halloween visitor. Each pair counts once:
+- The garden starts with 5 spores at random spots on the open ground. Click a mushroom to grow it one stage: spore → bud → young → mature.
+- When a mushroom first matures, it spreads 1–4 spores to free nearby spots in any of 8 directions. At most 24 mushrooms can be on the field.
+- Click a mature mushroom to collect it into the 3-slot stack at the bottom. If it matches the previous one, the pair clears and summons a Halloween visitor:
 
   | Mushroom         | Event        |
   | ---------------- | ------------ |
@@ -20,7 +20,9 @@ A single-player Halloween browser game. Grow mushrooms, spread spores, and fill 
   | Cheerful Cluster | Spider       |
   | Puffball         | Gravestone   |
 
-- The game ends when all 16 tiles are mature. Your best time is saved in the browser (`localStorage`).
+- Each run picks 3 visitors as goals (2 of each), shown at the top. Summon them all to win. Your best time is saved in the browser (`localStorage`).
+- If all 3 stack slots fill up, the run is lost.
+- If the field empties before the goals are done, 5 new spores appear.
 
 ## Setup
 
@@ -38,7 +40,7 @@ npm start        # serve the production build
 ```
 app/page.tsx      Screen flow and UI
 app/globals.css   Styling
-lib/game.ts       Pure game logic (board, growth, spreading, combos, victory)
+lib/game.ts       Pure game logic (placement, growth, spreading, stack, goals)
 lib/assets.ts     Mushroom and event asset paths
 public/assets/    Mushroom and event artwork
 public/audio/     Background music
