@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ALL_IMAGE_SRCS, EVENTS, MUSIC_SRC, SPECIES, mushroomSrc, type Species } from "@/lib/assets";
+import { ALL_IMAGE_SRCS, EVENTS, MUSIC_SRC, REAL_FUNGI, SPECIES, mushroomSrc, type Species } from "@/lib/assets";
 import {
   STACK_SIZE,
   clickMushroom,
@@ -554,6 +554,7 @@ function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: Resul
         <p className="tally">
           {game.collected} mushrooms collected · {game.summons.length} summoned
         </p>
+        <FungiGallery />
         <div className="actions">
           <button className="line-btn" onClick={onPlayAgain}>
             Play Again
@@ -564,6 +565,66 @@ function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: Resul
         </div>
       </div>
     </section>
+  );
+}
+
+/** Optional gallery pairing each cartoon species with the real mushroom that inspired it. */
+function FungiGallery() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="fungi">
+      <button className="line-btn fungi-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="fungi-gallery">
+        Meet the Fungi
+      </button>
+      {open && (
+        <div id="fungi-gallery" className="fungi-gallery">
+          <ul className="fungi-cards">
+            {SPECIES.map((s) => {
+              const f = REAL_FUNGI[s];
+              return (
+                <li key={s} className="fungi-card">
+                  <div className="fungi-pics">
+                    <img className="fungi-sprite" src={mushroomSrc(s, 3)} alt={f.label} draggable={false} />
+                    <img className="fungi-photo" src={f.photo} alt={`${f.name} photograph`} loading="lazy" draggable={false} />
+                  </div>
+                  <p className="fungi-pair">
+                    {f.label}
+                    <span>Inspired by</span>
+                  </p>
+                  <h3>{f.name}</h3>
+                  <p className="fungi-latin">{f.scientific}</p>
+                  <p className="fungi-fact">{f.fact}</p>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="fungi-credits">
+            <h4>Photo Credits</h4>
+            <ul>
+              {SPECIES.map((s) => {
+                const f = REAL_FUNGI[s];
+                return (
+                  <li key={s}>
+                    {f.name}: {f.photographer},{" "}
+                    <a href={f.source} target="_blank" rel="noopener noreferrer">
+                      Wikimedia Commons
+                    </a>
+                    ,{" "}
+                    <a href={f.licenseUrl} target="_blank" rel="noopener noreferrer">
+                      {f.license}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            <p>Photos cropped and resized.</p>
+          </div>
+          <p className="fungi-note">
+            Real fungi grow from spores through networks of mycelium. This game playfully simplifies their life cycle.
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
 
