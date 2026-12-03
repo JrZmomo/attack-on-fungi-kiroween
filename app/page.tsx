@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ALL_IMAGE_SRCS, EVENTS, MUSIC_SRC, REAL_FUNGI, SPECIES, mushroomSrc, type Species } from "@/lib/assets";
 import {
   STACK_SIZE,
@@ -557,13 +558,15 @@ function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: Resul
   const guideBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const closeGuide = useCallback(() => {
-    setGuideOpen(false);
+    // Lift `inert` off the results first; an inert button cannot take focus.
+    flushSync(() => setGuideOpen(false));
     guideBtnRef.current?.focus();
   }, []);
 
   return (
     <section className="screen results">
-      <div className="summary">
+      {/* Inert while the gallery is open, so Tab cannot reach the buttons behind the modal. */}
+      <div className="summary" inert={guideOpen}>
         <h2 className="conquered">{won ? "The Garden Has Been Conquered" : "The Night Has Claimed the Garden"}</h2>
         <div className="flourish" aria-hidden="true">
           <span />

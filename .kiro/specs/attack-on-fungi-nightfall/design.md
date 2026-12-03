@@ -62,7 +62,7 @@ The page measures the field with `measureField`, which mirrors the CSS `--m: min
 - **Audio:** one `HTMLAudioElement` is created on mount (loop, volume 0.25). If `play()` is rejected, it retries on the first `pointerdown` or `keydown`. Screen changes never pause or rewind it. Mute sets `audio.muted`. The mute button appears on the Start and game screens.
 - **Preloading:** all mushroom stage sprites and event images are preloaded on mount.
 - **Start Screen parallax:** a `pointermove` listener writes `--mx` and `--my` (−1 to 1) via `requestAnimationFrame`. Each layer's CSS `--depth` (6, 12, 22px) sets its shift. The listener is only attached for hover-capable fine pointers without reduced motion.
-- **Gallery:** `FungiGuide` is a modal dialog. Escape closes the credits popover first, then the dialog. Clicking the backdrop closes it, and focus returns to the entry button.
+- **Gallery:** `FungiGuide` is a modal dialog. Escape closes the credits popover first, then the dialog. Clicking the backdrop closes it, and focus returns to the entry button. While it is open the results behind it are `inert`, so Tab cannot reach the buttons behind it.
 
 ## Data Models
 

@@ -120,6 +120,7 @@ This document records the behavior that is implemented in the current code (`app
 3. THE SYSTEM SHALL show "Photos from Wikimedia Commons" at the bottom, and WHEN it is pressed THE SYSTEM SHALL toggle a popover listing each photo's photographer, source link, license link and the modification note.
 4. WHEN the player presses Escape THE SYSTEM SHALL close the credits popover if open, otherwise close the dialog.
 5. WHEN the player clicks outside the dialog or presses Close THE SYSTEM SHALL close it and return focus to the "Meet the Fungi" button.
+6. WHILE the dialog is open THE SYSTEM SHALL keep keyboard focus away from the Results Screen behind it.
 
 ### Requirement 10: Background music
 
