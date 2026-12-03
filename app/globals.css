@@ -1274,6 +1274,8 @@ img {
   font-size: 0.66rem;
   font-weight: 400;
   line-height: 1.35;
+  /* Two lines tall on every card, so one-line names don't pull the text below upward. */
+  min-height: 2.7em;
   text-align: center;
   color: var(--parchment-dim);
 }
