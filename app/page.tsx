@@ -522,28 +522,39 @@ interface ResultsProps {
 function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: ResultsProps) {
   const counts = summonCounts(game.summons);
   const won = game.status === "won";
+  const [guideOpen, setGuideOpen] = useState(false);
+  const guideBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const closeGuide = useCallback(() => {
+    setGuideOpen(false);
+    guideBtnRef.current?.focus();
+  }, []);
+
   return (
     <section className="screen results">
       <div className="summary">
         <h2 className="conquered">{won ? "The Garden Has Been Conquered" : "The Night Has Claimed the Garden"}</h2>
+        <div className="flourish" aria-hidden="true">
+          <span />
+        </div>
+
         {won && (
           <dl className="times">
-            <div>
-              <dt>Conquest Time</dt>
+            <div className="time-main">
+              <dt>Completion Time</dt>
               <dd>{formatTime(time)}</dd>
             </div>
-            <div>
-              <dt>
-                Best Time
-                {newBest && <span className="badge">New</span>}
-              </dt>
+            <div className="time-best">
+              <dt>Best</dt>
               <dd>{best !== null ? formatTime(best) : "-"}</dd>
+              {newBest && <span className="badge">New</span>}
             </div>
           </dl>
         )}
+
         <dl className="event-counts">
           {SPECIES.map((s) => (
-            <div key={s} title={EVENTS[s].plural}>
+            <div key={s} className={counts[s] > 0 ? "has" : undefined} title={EVENTS[s].plural}>
               <dt>
                 <img src={EVENTS[s].src} alt={EVENTS[s].plural} />
               </dt>
@@ -554,7 +565,18 @@ function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: Resul
         <p className="tally">
           {game.collected} mushrooms collected · {game.summons.length} summoned
         </p>
-        <FungiGallery />
+
+        <button
+          ref={guideBtnRef}
+          className="guide-entry"
+          onClick={() => setGuideOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={guideOpen}
+        >
+          <BookIcon />
+          Meet the Fungi
+        </button>
+
         <div className="actions">
           <button className="line-btn" onClick={onPlayAgain}>
             Play Again
@@ -564,70 +586,97 @@ function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: Resul
           </button>
         </div>
       </div>
+
+      {guideOpen && <FungiGuide onClose={closeGuide} />}
     </section>
   );
 }
 
-/** Optional gallery pairing each cartoon species with the real mushroom that inspired it. */
-function FungiGallery() {
-  const [open, setOpen] = useState(false);
+/** Field guide overlay pairing each cartoon species with the real mushroom that inspired it. */
+function FungiGuide({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <div className="fungi">
-      <button className="line-btn fungi-toggle" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="fungi-gallery">
-        Meet the Fungi
-      </button>
-      {open && (
-        <div id="fungi-gallery" className="fungi-gallery">
-          <ul className="fungi-cards">
-            {SPECIES.map((s) => {
-              const f = REAL_FUNGI[s];
-              return (
-                <li key={s} className="fungi-card">
-                  <div className="fungi-pics">
-                    <img className="fungi-sprite" src={mushroomSrc(s, 3)} alt={f.label} draggable={false} />
+    <div
+      className="overlay guide-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="guide-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="guide">
+        <button className="icon-btn guide-close" onClick={onClose} aria-label="Close" autoFocus>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+        </button>
+        <h2 id="guide-title" className="guide-title">
+          <BookIcon />
+          Meet the Fungi
+        </h2>
+
+        <ul className="fungi-cards">
+          {SPECIES.map((s) => {
+            const f = REAL_FUNGI[s];
+            return (
+              <li key={s} className="fungi-card">
+                <div className="fungi-pics">
+                  <figure>
+                    <img className="fungi-sprite" src={mushroomSrc(s, 3)} alt="" draggable={false} />
+                    <figcaption className="fungi-label">{f.label}</figcaption>
+                  </figure>
+                  <figure>
                     <img className="fungi-photo" src={f.photo} alt={`${f.name} photograph`} loading="lazy" draggable={false} />
-                  </div>
-                  <p className="fungi-pair">
-                    {f.label}
-                    <span>Inspired by</span>
-                  </p>
-                  <h3>{f.name}</h3>
-                  <p className="fungi-latin">{f.scientific}</p>
-                  <p className="fungi-fact">{f.fact}</p>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="fungi-credits">
-            <h4>Photo Credits</h4>
-            <ul>
-              {SPECIES.map((s) => {
-                const f = REAL_FUNGI[s];
-                return (
-                  <li key={s}>
-                    {f.name}: {f.photographer},{" "}
-                    <a href={f.source} target="_blank" rel="noopener noreferrer">
-                      Wikimedia Commons
-                    </a>
-                    ,{" "}
-                    <a href={f.licenseUrl} target="_blank" rel="noopener noreferrer">
-                      {f.license}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-            <p>Photos cropped and resized.</p>
-          </div>
-          <p className="fungi-note">
-            Real fungi grow from spores through networks of mycelium. This game playfully simplifies their life cycle.
-          </p>
-        </div>
-      )}
+                    <figcaption className="fungi-credit">
+                      <a href={f.source} target="_blank" rel="noopener noreferrer">
+                        {f.photographer}
+                      </a>{" "}
+                      ·{" "}
+                      <a href={f.licenseUrl} target="_blank" rel="noopener noreferrer">
+                        {f.license}
+                      </a>
+                    </figcaption>
+                  </figure>
+                </div>
+                <p className="fungi-inspired">Inspired by</p>
+                <h3>{f.name}</h3>
+                <p className="fungi-latin">{f.scientific}</p>
+                <p className="fungi-fact">{f.fact}</p>
+              </li>
+            );
+          })}
+        </ul>
+
+        <p className="guide-note">
+          Real fungi grow from spores through networks of mycelium. This game playfully simplifies their life cycle.
+        </p>
+        <p className="guide-source">Photos from Wikimedia Commons, cropped and resized.</p>
+      </div>
     </div>
   );
 }
 
+function BookIcon() {
+  return (
+    <svg className="book-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path
+        d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v12.6c3.6-.2 6.2.4 8 1.7 1.8-1.3 4.4-1.9 8-1.7V4.8c-3.6-.2-6.2.4-8 1.7zM12 6.5v12.6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 function SpeakerOn() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
