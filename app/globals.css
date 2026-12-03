@@ -14,9 +14,9 @@
   --lantern: 232, 176, 96;
   --parchment: #ebe2cb;
   --parchment-dim: rgba(235, 226, 203, 0.66);
-  /* Overridden by next/font with the loaded Fraunces and UnifrakturMaguntia families. */
+  /* Overridden by next/font with the loaded Fraunces and Fleur De Leah families. */
   --font-display: "Fraunces", Georgia, serif;
-  --font-gothic: "UnifrakturMaguntia", Georgia, serif;
+  --font-gothic: "Fleur De Leah", Georgia, serif;
 }
 
 * {
@@ -535,7 +535,7 @@ img {
 .title-block .line-btn {
   margin-top: clamp(28px, 6vh, 52px);
   padding: 14px 10px;
-  font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+  font-size: clamp(2.4rem, 3.6vw, 3.2rem);
 }
 
 /* Portrait: cover crops the image to its centre, so centre the title over the sky. */

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, UnifrakturMaguntia } from "next/font/google";
+import { Fleur_De_Leah, Fraunces } from "next/font/google";
 import "./globals.css";
 
 // Variable font: covers the medium (500) weight used throughout, plus italics.
@@ -9,8 +9,8 @@ const fraunces = Fraunces({
   variable: "--font-display",
 });
 
-// Blackletter for the start-screen title only.
-const gothic = UnifrakturMaguntia({
+// Calligraphic script for the start-screen title only.
+const gothic = Fleur_De_Leah({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-gothic",
