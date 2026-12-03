@@ -23,6 +23,7 @@ A single-player Halloween browser game. Grow mushrooms across a night garden, co
 - Each run picks 3 visitors as goals (2 of each), shown at the top. Summon them all to win. Your best time is saved in the browser (`localStorage`).
 - If all 3 stack slots fill up, the run is lost.
 - If the field empties before the goals are done, 5 new spores appear.
+- After each run, explore **Meet the Fungi**, an optional gallery connecting the five fantasy mushrooms to real-world fungi through photographs, common and scientific names, and interesting facts about each species.
 
 ## Setup
 
