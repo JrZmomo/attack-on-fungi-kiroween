@@ -377,7 +377,7 @@ img {
 .notice-body {
   position: absolute;
   z-index: 1;
-  inset: 21% 23% 29% 20%;
+  inset: 19% 22% 16% 20%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -386,10 +386,15 @@ img {
   text-wrap: balance;
 }
 
+.notice-group + .notice-group {
+  margin-top: 1.1em;
+}
+
 .notice p {
-  margin: 0 0 0.45em;
+  margin: 0;
   font-size: clamp(0.85rem, 3.1cqw, 1.3rem);
-  line-height: 1.4;
+  font-weight: 400;
+  line-height: 1.5;
   color: var(--parchment);
   text-shadow: 0 1px 6px rgba(14, 6, 30, 0.8);
 }

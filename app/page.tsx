@@ -373,8 +373,14 @@ function Instructions({ onDismiss }: { onDismiss: () => void }) {
       <div className="notice">
         <img className="notice-frame" src="/images/instruction_frame.png" alt="" draggable={false} />
         <div className="notice-body">
-          <p>Click to grow. Click a mature mushroom to collect it.</p>
-          <p>Collect two alike in a row to summon. Fill all three slots and the night is lost.</p>
+          <div className="notice-group">
+            <p>Click mushrooms to advance their growth.</p>
+            <p>Mature mushrooms spread spores. Click to collect them.</p>
+          </div>
+          <div className="notice-group">
+            <p>Collect two matching mushrooms in a row to summon.</p>
+            <p>Complete the goals before all three slots fill.</p>
+          </div>
           <button className="line-btn" onClick={onDismiss} autoFocus>
             Begin
           </button>
