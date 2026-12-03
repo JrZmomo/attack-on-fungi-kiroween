@@ -641,7 +641,9 @@ img {
   z-index: 1;
   left: 5%;
   right: 5%;
-  top: calc(124px + var(--m));
+  /* On very short screens the two insets would leave no field, and the run could
+     not start; the top then gives way so the field keeps one sprite height. */
+  top: min(calc(124px + var(--m)), calc(100cqh - max(16px, 3cqh) - var(--slot) - 8px - var(--m)));
   bottom: calc(max(16px, 3cqh) + var(--slot) + 8px);
 }
 

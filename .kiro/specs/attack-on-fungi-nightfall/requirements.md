@@ -42,6 +42,7 @@ This document records the behavior that is implemented in the current code (`app
 4. THE SYSTEM SHALL allow at most 24 mushrooms on the field at once.
 5. IF the field becomes empty while the run is still playing THEN THE SYSTEM SHALL sow 5 new spores.
 6. THE SYSTEM SHALL draw mushrooms lower on the field in front of mushrooms higher on the field.
+7. THE SYSTEM SHALL keep the field at least one mushroom size tall, so a run can start on very short screens.
 
 ### Requirement 3: Collecting and spreading
 

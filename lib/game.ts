@@ -106,7 +106,14 @@ function sow(state: GameState, count: number, f: Field): GameState {
 /** Sow a fresh batch of spores if the field is empty and the run is still going. */
 export function reseed(state: GameState, f: Field): GameState {
   if (state.status !== "playing" || state.mushrooms.length > 0) return state;
-  return sow(state, RESPAWN_COUNT, f);
+  // On a cramped field the first random spots can box out the rest; a fresh try
+  // usually fits the whole batch.
+  let best = sow(state, RESPAWN_COUNT, f);
+  for (let i = 0; i < 20 && best.mushrooms.length < RESPAWN_COUNT; i++) {
+    const retry = sow(state, RESPAWN_COUNT, f);
+    if (retry.mushrooms.length > best.mushrooms.length) best = retry;
+  }
+  return best;
 }
 
 /** Drop 1-4 spores on free spots around `parent`, one per direction (8 directions). */

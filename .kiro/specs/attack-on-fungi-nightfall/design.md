@@ -47,13 +47,13 @@ All functions return new state objects. `clickMushroom` returns the same object 
 
 - `createGame()`: empty field, random goals.
 - `emptyGame()`: no mushrooms and no goals. Shown behind the Instructions overlay before a run starts.
-- `reseed(state, field)`: sows 5 spores when the field is empty and the run is playing. The page calls it from an effect on the game screen, which covers both the opening spores after BEGIN or Play Again and later refills.
+- `reseed(state, field)`: sows 5 spores when the field is empty and the run is playing. The page calls it from an effect on the game screen, which covers both the opening spores after BEGIN or Play Again and later refills. When random spots box out the rest of a batch, it tries again up to 20 times and keeps the fullest batch.
 - `clickMushroom(state, id, field)`: grows a mushroom one stage, or calls `collect` at stage 3.
 - `collect`: appends to the stack, clears a matching newest pair into a summon, then sets `lost` if the stack has 3 items, else `won` if all goals are met. Only while still playing does it call `spread`.
 - `spread`: tries the 8 directions in random order at 1–1.35 × the mushroom size from the parent, placing 1–4 spores on free spots.
 - `isFree`: keeps the sprite inside the field and at least 0.85 × size from other mushrooms. Positions are fractions, so the layout survives resizes. Pixel sizes are used only for spacing.
 
-The page measures the field with `measureField`, which mirrors the CSS `--m: min(15.5cqh, 26cqw)` mushroom size.
+The page measures the field with `measureField`, which mirrors the CSS `--m: min(15.5cqh, 26cqw)` mushroom size. The field sits between the goals and the stack; on screens too short for both insets, its top moves up so the field stays one mushroom tall.
 
 ### Page-level concerns (`app/page.tsx`)
 
