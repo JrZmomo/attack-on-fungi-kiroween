@@ -59,8 +59,8 @@ npx vercel --prod
 
 ## Credits
 
-- Game artwork: the 20 mushroom growth-stage sprites, the Halloween event illustrations, the game backgrounds, the start-screen parallax layers, the bat and the instruction frame were created with ChatGPT's AI image generation tools under the author's creative direction for Nightfall.
-  - The mushroom and event sprites are pre-existing artwork. They were assembled for this project into an asset pack (`attack-on-fungi-nightfall-25-assets.zip`), which is not a third-party or commercial pack, and re-centred with `scripts/normalize-sprites.mjs` (no pixels redrawn).
+- Game artwork: the 20 mushroom growth-stage sprites, the Halloween event sprites, the backgrounds, the parallax layers, the bat and the instruction frame were created for Nightfall using ChatGPT's image generation tools under the author's creative direction.
+  - The mushroom sprites were re-centred with `scripts/normalize-sprites.mjs` (no pixels redrawn).
   - The artwork is not covered by the MIT License. No separate license is stated for it here.
 - Music: "The Field Of Dreams" by pauliuw (Paulius Jurgelevičius), from [OpenGameArt](https://opengameart.org/content/the-field-of-dreams), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - Real mushroom photos in the results screen's "Meet the Fungi" gallery (`public/images/real-fungi/`), from Wikimedia Commons, cropped and resized to 512×512 WebP:
