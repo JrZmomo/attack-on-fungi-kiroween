@@ -502,7 +502,7 @@ img {
 }
 
 .title-main {
-  font-size: clamp(2.4rem, 5.6vw, 5.6rem);
+  font-size: clamp(3.6rem, 8.4vw, 8.4rem);
   letter-spacing: 0.01em;
   color: var(--parchment);
   text-shadow: 0 0 30px rgba(20, 8, 40, 0.8), 0 0 34px rgba(200, 166, 94, 0.2), 0 2px 2px rgba(10, 4, 24, 0.6);
@@ -513,7 +513,7 @@ img {
   align-items: center;
   gap: 0.7em;
   margin-top: 0.2em;
-  font-size: clamp(1.7rem, 3.2vw, 3rem);
+  font-size: clamp(2.55rem, 4.8vw, 4.5rem);
   font-weight: 400;
   letter-spacing: 0.03em;
   color: var(--gold);
@@ -535,7 +535,7 @@ img {
 .title-block .line-btn {
   margin-top: clamp(28px, 6vh, 52px);
   padding: 14px 10px;
-  font-size: clamp(2.4rem, 3.6vw, 3.2rem);
+  font-size: clamp(1.8rem, 2.7vw, 2.4rem);
 }
 
 /* Portrait: cover crops the image to its centre, so centre the title over the sky. */
@@ -545,10 +545,10 @@ img {
     top: 30%;
   }
   .title-main {
-    font-size: clamp(2.2rem, 10vw, 4rem);
+    font-size: clamp(3.3rem, 15vw, 6rem);
   }
   .title-sub {
-    font-size: clamp(1.5rem, 6vw, 2.6rem);
+    font-size: clamp(2.25rem, 9vw, 3.9rem);
   }
 }
 
