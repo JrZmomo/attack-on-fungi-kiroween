@@ -595,7 +595,10 @@ function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: Resul
     <section className="screen results">
       {/* Inert while the gallery is open, so Tab cannot reach the buttons behind the modal. */}
       <div className="summary" inert={guideOpen}>
-        <h2 className="conquered">{won ? "The Garden Has Been Conquered" : "The Night Has Claimed the Garden"}</h2>
+        <h2 className="conquered">
+          <span className="outcome-main">{won ? "You Won!" : "You Lost!"}</span>{" "}
+          <span className="outcome-sub">{won ? "All summoning goals completed." : "All three collection slots are full."}</span>
+        </h2>
         <div className="flourish" aria-hidden="true">
           <span />
         </div>

@@ -949,7 +949,9 @@ img {
 }
 
 /* Gilded heading: gradient-filled text with a soft glow (drop-shadow, since
-   text-shadow would paint over a clipped background). */
+   text-shadow would paint over a clipped background). Two lines: the outcome,
+   then the reason. Each line carries its own gradient so both get the full
+   light-to-dark sweep. */
 .conquered {
   width: max-content;
   max-width: 92vw;
@@ -960,12 +962,24 @@ img {
   font-style: italic;
   line-height: 1.15;
   letter-spacing: 0.012em;
+  text-shadow: none;
+  filter: drop-shadow(0 0 16px rgba(200, 166, 94, 0.3)) drop-shadow(0 2px 2px rgba(10, 4, 24, 0.7));
+}
+
+.conquered > span {
+  display: block;
   color: transparent;
   background: linear-gradient(180deg, #f4e4b8 10%, #d8b56c 55%, #a9853f 100%);
   -webkit-background-clip: text;
   background-clip: text;
-  text-shadow: none;
-  filter: drop-shadow(0 0 16px rgba(200, 166, 94, 0.3)) drop-shadow(0 2px 2px rgba(10, 4, 24, 0.7));
+}
+
+.conquered .outcome-sub {
+  margin-top: 0.45em;
+  font-size: 0.5em;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
 }
 
 /* Thin gold rule with a small lozenge under the heading. */

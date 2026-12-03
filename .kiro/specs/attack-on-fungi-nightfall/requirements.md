@@ -104,8 +104,8 @@ This document records the behavior that is implemented in the current code (`app
 
 #### Acceptance Criteria
 
-1. WHEN the run was won THE SYSTEM SHALL show "The Garden Has Been Conquered", the completion time and the best time.
-2. WHEN the run was lost THE SYSTEM SHALL show "The Night Has Claimed the Garden" without times.
+1. WHEN the run was won THE SYSTEM SHALL show a two-line heading, "You Won!" over "All summoning goals completed.", then the completion time and the best time.
+2. WHEN the run was lost THE SYSTEM SHALL show a two-line heading, "You Lost!" over "All three collection slots are full.", without times.
 3. THE SYSTEM SHALL show how many of each visitor were summoned, plus the total mushrooms collected and visitors summoned.
 4. THE SYSTEM SHALL offer a "Meet the Fungi" entry, a Play Again button and a Main Menu button.
 
