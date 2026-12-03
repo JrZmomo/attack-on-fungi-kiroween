@@ -382,8 +382,14 @@ img {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
+  text-align: left;
   text-wrap: balance;
+}
+
+/* Gives both paragraph groups one shared left edge inside .notice-body;
+   max-width keeps the box within the body. */
+.notice-text {
+  max-width: 100%;
 }
 
 .notice-group + .notice-group {

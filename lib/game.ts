@@ -65,6 +65,11 @@ export function createGame(): GameState {
   return { mushrooms: [], stack: [], goals, summons: [], collected: 0, nextId: 1, status: "playing" };
 }
 
+/** State shown before a run starts: nothing sown, no goals picked. */
+export function emptyGame(): GameState {
+  return { mushrooms: [], stack: [], goals: [], summons: [], collected: 0, nextId: 1, status: "playing" };
+}
+
 /** Event items summoned so far, per species. */
 export function summonCounts(summons: Summon[]): Record<Species, number> {
   const counts = Object.fromEntries(SPECIES.map((s) => [s, 0])) as Record<Species, number>;

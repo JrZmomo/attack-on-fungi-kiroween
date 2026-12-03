@@ -11,7 +11,8 @@ Full requirements: #[[file:.kiro/specs/attack-on-fungi-nightfall/requirements.md
 
 - Stages: 0 spore → 1 bud → 2 young → 3 mature. A click grows one stage; a click on a mature mushroom collects it.
 - Collecting spreads 1–4 spores (8 directions, free spots only). Growing does not spread. The run-ending click does not spread.
-- Field: max 24 mushrooms, 5 spores at the start and whenever the field empties mid-run.
+- Field: max 24 mushrooms, 5 spores sown when the player presses BEGIN or Play Again and whenever the field empties mid-run.
+- START only opens the Instructions overlay: it sows no spores and picks no goals. All new-run state is set up at BEGIN or Play Again.
 - Stack: 3 slots. The two newest matching items clear and summon that species' visitor. 3 items after clearing = loss.
 - Goals: 3 different random visitors, 2 summons each. All met = win.
 - Species → visitor: Spotted Cap → Evil Pumpkin, Sleepy Tall → Little Ghost, Shelf Fungus → Bat, Cheerful Cluster → Spider, Puffball → Gravestone.

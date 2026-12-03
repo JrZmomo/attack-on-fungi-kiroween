@@ -1,0 +1,228 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Wrap the two paragraph groups in a `.notice-text` container": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277263450
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277271632
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277319702
+      }
+    ],
+    "1.2 Update the notice alignment styles in `app/globals.css`": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277263496
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277272714
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277320708
+      },
+      {
+        "executionId": "3c24a70b-2601-4a63-bd63-d295a5bfef23",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796279095439
+      },
+      {
+        "executionId": "3c24a70b-2601-4a63-bd63-d295a5bfef23",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796279159101
+      }
+    ],
+    "2.1 Add `emptyGame()` to `lib/game.ts`": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277263537
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277274137
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277321711
+      }
+    ],
+    "2.2 Rework the screen-flow handlers in `app/page.tsx`": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277263598
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277327051
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277377660
+      }
+    ],
+    "2.3 Limit the sowing effect to the Game screen in `app/page.tsx`": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277263640
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277380652
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277427202
+      }
+    ],
+    "3. Checkpoint - Ensure the build passes": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277263678
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277437422
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277485049
+      }
+    ],
+    "4.1 Update the Gameplay section of `README.md`": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277263721
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277274708
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277322697
+      }
+    ],
+    "4.2 Update \"Rules to preserve\" in `.kiro/steering/gameplay.md`": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277263764
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277275587
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277323447
+      }
+    ],
+    "5.1 Run `npm run build` on the finished change": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277263811
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277487937
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277529731
+      },
+      {
+        "executionId": "3c24a70b-2601-4a63-bd63-d295a5bfef23",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796279167381
+      },
+      {
+        "executionId": "3c24a70b-2601-4a63-bd63-d295a5bfef23",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796279195449
+      }
+    ],
+    "5.2 Run the manual checks from design.md at 1440×900 and 600×1000": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277263847
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277538359
+      },
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796278083815
+      },
+      {
+        "executionId": "3c24a70b-2601-4a63-bd63-d295a5bfef23",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796279163553
+      }
+    ],
+    "1. Left-align the instruction text": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277320742
+      }
+    ],
+    "4. Update documentation": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277323505
+      }
+    ],
+    "2. Move new-run initialization from START to BEGIN": [
+      {
+        "executionId": "57b389d6-c9e5-458b-bfc2-c2b0aa3f6869",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796277427245
+      }
+    ],
+    "5. Final verification": [
+      {
+        "executionId": "3c24a70b-2601-4a63-bd63-d295a5bfef23",
+        "chatSessionId": "sess_204f3f20-de0f-45cc-8eb8-9ea5619d2911",
+        "timestamp": 1796279163618
+      }
+    ]
+  }
+}

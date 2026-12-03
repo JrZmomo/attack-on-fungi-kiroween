@@ -6,6 +6,7 @@ import {
   STACK_SIZE,
   clickMushroom,
   createGame,
+  emptyGame,
   reseed,
   summonCounts,
   type Field,
@@ -112,7 +113,7 @@ function motionVars(species: Species, spot: Spot): React.CSSProperties {
 
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("start");
-  const [game, setGame] = useState<GameState>(() => createGame());
+  const [game, setGame] = useState<GameState>(() => emptyGame());
   const [finalTime, setFinalTime] = useState(0);
   const [best, setBest] = useState<number | null>(null);
   const [newBest, setNewBest] = useState(false);
@@ -123,6 +124,8 @@ export default function Home() {
   const [eventSpots, setEventSpots] = useState<Record<number, PlacedEvent>>({});
 
   const startRef = useRef(0);
+  // Set once BEGIN has started a run from the current Instructions overlay.
+  const begunRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fieldRef = useRef<HTMLDivElement | null>(null);
 
@@ -138,7 +141,7 @@ export default function Home() {
 
   // Sow spores whenever the field is empty mid-run (also the opening spores).
   useEffect(() => {
-    if (screen !== "game" && screen !== "instructions") return;
+    if (screen !== "game") return;
     if (game.status !== "playing" || game.mushrooms.length > 0) return;
     const field = measureField(fieldRef.current);
     if (field) setGame((g) => reseed(g, field));
@@ -195,23 +198,34 @@ export default function Home() {
     if (audioRef.current) audioRef.current.muted = next;
   };
 
-  const beginPlay = () => {
+  /** Starts a new run: picks the goals, clears the field, starts the timer. The sowing effect adds the opening spores. */
+  const startRun = () => {
+    setGame(createGame());
+    setEventSpots({});
     startRef.current = performance.now();
     setScreen("game");
     startMusic();
   };
 
+  /** START: show the Instructions overlay over an empty field. The run starts at BEGIN. */
   const openInstructions = () => {
-    setGame(createGame());
+    begunRef.current = false;
+    setGame(emptyGame());
     setEventSpots({});
     setScreen("instructions");
   };
 
+  /** BEGIN: starts the run once per overlay opening; repeat activations do nothing. */
+  const beginPlay = () => {
+    if (begunRef.current) return;
+    begunRef.current = true;
+    startRun();
+  };
+
+  /** Play Again starts a run directly, without the overlay. */
   const playAgain = () => {
-    setGame(createGame());
-    setEventSpots({});
     setNewBest(false);
-    beginPlay();
+    startRun();
   };
 
   const backToMenu = () => {
@@ -373,13 +387,15 @@ function Instructions({ onDismiss }: { onDismiss: () => void }) {
       <div className="notice">
         <img className="notice-frame" src="/images/instruction_frame.png" alt="" draggable={false} />
         <div className="notice-body">
-          <div className="notice-group">
-            <p>Click mushrooms to advance their growth.</p>
-            <p>Mature mushrooms spread spores. Click to collect them.</p>
-          </div>
-          <div className="notice-group">
-            <p>Collect two matching mushrooms in a row to summon.</p>
-            <p>Complete the goals before all three slots fill.</p>
+          <div className="notice-text">
+            <div className="notice-group">
+              <p>Click mushrooms to advance their growth.</p>
+              <p>Mature mushrooms spread spores. Click to collect them.</p>
+            </div>
+            <div className="notice-group">
+              <p>Collect two matching mushrooms in a row to summon.</p>
+              <p>Complete the goals before all three slots fill.</p>
+            </div>
           </div>
           <button className="line-btn" onClick={onDismiss} autoFocus>
             Begin
