@@ -15,7 +15,7 @@ Full requirements: #[[file:.kiro/specs/attack-on-fungi-nightfall/requirements.md
 - START only opens the Instructions overlay: it sows no spores and picks no goals. All new-run state is set up at BEGIN or Play Again.
 - Stack: 3 slots. The two newest matching items clear and summon that species' visitor. 3 items after clearing = loss.
 - Goals: 3 different random visitors, 2 summons each. All met = win.
-- Species → visitor: Spotted Cap → Evil Pumpkin, Sleepy Tall → Little Ghost, Shelf Fungus → Bat, Cheerful Cluster → Spider, Puffball → Gravestone.
+- Species → visitor: Embercap → Evil Pumpkin, Moonveil → Little Ghost, Duskwing → Bat, Hexlings → Spider, Hollowpuff → Gravestone.
 - No visible timer during play. Time runs from BEGIN or Play Again to the ending click; best time is kept for wins only.
 
 ## Code conventions

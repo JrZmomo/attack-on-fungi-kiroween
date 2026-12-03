@@ -12,13 +12,13 @@ A single-player Halloween browser game. Grow mushrooms across a night garden, co
 - Click a mature mushroom to collect it into the 3-slot stack at the bottom. Collecting it spreads 1–4 spores to free nearby spots in any of 8 directions. At most 24 mushrooms can be on the field.
 - If the collected mushroom matches the previous one, the pair clears and summons a Halloween visitor:
 
-  | Mushroom         | Event        |
-  | ---------------- | ------------ |
-  | Spotted Cap      | Evil Pumpkin |
-  | Sleepy Tall      | Little Ghost |
-  | Shelf Fungus     | Bat          |
-  | Cheerful Cluster | Spider       |
-  | Puffball         | Gravestone   |
+  | Mushroom   | Event        |
+  | ---------- | ------------ |
+  | Embercap   | Evil Pumpkin |
+  | Moonveil   | Little Ghost |
+  | Duskwing   | Bat          |
+  | Hexlings   | Spider       |
+  | Hollowpuff | Gravestone   |
 
 - Each run picks 3 visitors as goals (2 of each), shown at the top. Summon them all to win. Your best time is saved in the browser (`localStorage`).
 - If all 3 stack slots fill up, the run is lost.

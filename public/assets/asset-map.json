@@ -5,7 +5,7 @@
     512
   ],
   "rows": {
-    "cheerful-cluster": {
+    "hexlings": {
       "stages": [
         "0-spore.png",
         "1-bud.png",
@@ -14,7 +14,7 @@
       ],
       "event": "spider.png"
     },
-    "puffball": {
+    "hollowpuff": {
       "stages": [
         "0-spore.png",
         "1-bud.png",
@@ -23,7 +23,7 @@
       ],
       "event": "gravestone.png"
     },
-    "shelf-fungus": {
+    "duskwing": {
       "stages": [
         "0-spore.png",
         "1-bud.png",
@@ -32,7 +32,7 @@
       ],
       "event": "bat.png"
     },
-    "sleepy-tall": {
+    "moonveil": {
       "stages": [
         "0-spore.png",
         "1-bud.png",
@@ -41,7 +41,7 @@
       ],
       "event": "little-ghost.png"
     },
-    "spotted-cap": {
+    "embercap": {
       "stages": [
         "0-spore.png",
         "1-bud.png",

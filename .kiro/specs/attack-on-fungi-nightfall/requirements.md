@@ -8,7 +8,7 @@ This document records the behavior that is implemented in the current code (`app
 
 ## Glossary
 
-- **Species**: one of five mushroom kinds: Spotted Cap, Sleepy Tall, Shelf Fungus, Cheerful Cluster, Puffball.
+- **Species**: one of five mushroom kinds: Embercap, Moonveil, Duskwing, Hexlings, Hollowpuff.
 - **Stage**: growth stage of a mushroom: 0 spore, 1 bud, 2 young, 3 mature.
 - **Field**: the open ground on the game screen where mushrooms are placed.
 - **Stack**: the 3-slot row of collected mushrooms at the bottom of the game screen.
@@ -61,7 +61,7 @@ This document records the behavior that is implemented in the current code (`app
 #### Acceptance Criteria
 
 1. WHEN the two newest stack items are the same species THE SYSTEM SHALL remove both and summon that species' visitor.
-2. THE SYSTEM SHALL map species to visitors as: Spotted Cap → Evil Pumpkin, Sleepy Tall → Little Ghost, Shelf Fungus → Bat, Cheerful Cluster → Spider, Puffball → Gravestone.
+2. THE SYSTEM SHALL map species to visitors as: Embercap → Evil Pumpkin, Moonveil → Little Ghost, Duskwing → Bat, Hexlings → Spider, Hollowpuff → Gravestone.
 3. IF the stack holds 3 items after pair clearing THEN THE SYSTEM SHALL end the run as lost.
 4. WHILE the run is not playing THE SYSTEM SHALL ignore clicks on mushrooms.
 

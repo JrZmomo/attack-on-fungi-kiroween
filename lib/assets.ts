@@ -1,9 +1,9 @@
 export const SPECIES = [
-  "spotted-cap",
-  "sleepy-tall",
-  "shelf-fungus",
-  "cheerful-cluster",
-  "puffball",
+  "embercap",
+  "moonveil",
+  "duskwing",
+  "hexlings",
+  "hollowpuff",
 ] as const;
 
 export type Species = (typeof SPECIES)[number];
@@ -19,11 +19,11 @@ export function mushroomSrc(species: Species, stage: Stage): string {
 export type EventKind = "pumpkin" | "ghost" | "bat" | "spider" | "gravestone";
 
 export const EVENTS: Record<Species, { kind: EventKind; name: string; plural: string; src: string }> = {
-  "spotted-cap": { kind: "pumpkin", name: "Evil Pumpkin", plural: "Evil Pumpkins Summoned", src: "/assets/events/evil-pumpkin.png" },
-  "sleepy-tall": { kind: "ghost", name: "Little Ghost", plural: "Little Ghosts Summoned", src: "/assets/events/little-ghost.png" },
-  "shelf-fungus": { kind: "bat", name: "Bat", plural: "Bats Summoned", src: "/assets/events/bat.png" },
-  "cheerful-cluster": { kind: "spider", name: "Spider", plural: "Spiders Summoned", src: "/assets/events/spider.png" },
-  puffball: { kind: "gravestone", name: "Gravestone", plural: "Gravestones Raised", src: "/assets/events/gravestone.png" },
+  embercap: { kind: "pumpkin", name: "Evil Pumpkin", plural: "Evil Pumpkins Summoned", src: "/assets/events/evil-pumpkin.png" },
+  moonveil: { kind: "ghost", name: "Little Ghost", plural: "Little Ghosts Summoned", src: "/assets/events/little-ghost.png" },
+  duskwing: { kind: "bat", name: "Bat", plural: "Bats Summoned", src: "/assets/events/bat.png" },
+  hexlings: { kind: "spider", name: "Spider", plural: "Spiders Summoned", src: "/assets/events/spider.png" },
+  hollowpuff: { kind: "gravestone", name: "Gravestone", plural: "Gravestones Raised", src: "/assets/events/gravestone.png" },
 };
 
 /** Real mushrooms behind each species, for the "Meet the Fungi" gallery on the results screen. */
@@ -40,8 +40,8 @@ export interface RealFungus {
 }
 
 export const REAL_FUNGI: Record<Species, RealFungus> = {
-  "spotted-cap": {
-    label: "Spotted Cap",
+  embercap: {
+    label: "Embercap",
     name: "Fly Agaric",
     scientific: "Amanita muscaria",
     fact: "Its white spots are remnants of a protective veil.",
@@ -51,8 +51,8 @@ export const REAL_FUNGI: Record<Species, RealFungus> = {
     license: "CC0 1.0",
     licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
   },
-  "sleepy-tall": {
-    label: "Sleepy Tall",
+  moonveil: {
+    label: "Moonveil",
     name: "Amethyst Deceiver",
     scientific: "Laccaria amethystina",
     fact: "Its vibrant purple color fades as it ages and dries.",
@@ -62,8 +62,8 @@ export const REAL_FUNGI: Record<Species, RealFungus> = {
     license: "CC BY 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
   },
-  "shelf-fungus": {
-    label: "Shelf Fungus",
+  duskwing: {
+    label: "Duskwing",
     name: "Chicken of the Woods",
     scientific: "Laetiporus sulphureus",
     fact: "It grows in layered shelves on wood and releases spores through tiny pores.",
@@ -73,8 +73,8 @@ export const REAL_FUNGI: Record<Species, RealFungus> = {
     license: "CC BY 2.0",
     licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
   },
-  "cheerful-cluster": {
-    label: "Cheerful Cluster",
+  hexlings: {
+    label: "Hexlings",
     name: "Parrot Waxcap",
     scientific: "Gliophorus psittacinus",
     fact: "Its green cap can turn yellow as it ages.",
@@ -84,8 +84,8 @@ export const REAL_FUNGI: Record<Species, RealFungus> = {
     license: "CC BY 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
   },
-  puffball: {
-    label: "Puffball",
+  hollowpuff: {
+    label: "Hollowpuff",
     name: "Common Puffball",
     scientific: "Lycoperdon perlatum",
     fact: "When disturbed, mature puffballs release clouds of spores.",

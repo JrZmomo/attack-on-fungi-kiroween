@@ -19,7 +19,7 @@ const gothic = Fleur_De_Leah({
 export const metadata: Metadata = {
   title: "Attack on Fungi: Nightfall",
   description: "Conquer the garden before dawn. A Halloween mushroom-growing game.",
-  icons: { icon: "/assets/fungi/spotted-cap/3-mature.png" },
+  icons: { icon: "/assets/fungi/embercap/3-mature.png" },
 };
 
 export const viewport: Viewport = {

@@ -8,7 +8,8 @@
 // visible artwork, bottom-aligned to a shared baseline. No pixels are redrawn.
 //
 // Usage: node scripts/normalize-sprites.mjs <source fungi dir> <output fungi dir>
-// (source = the `fungi/` folder from attack-on-fungi-nightfall-25-assets.zip)
+// (source = the `fungi/` folder from attack-on-fungi-nightfall-25-assets.zip, with its
+// species folders named by the current species IDs in `lib/assets.ts`)
 
 import sharp from "sharp";
 import fs from "node:fs";
@@ -25,8 +26,8 @@ const OUT = 512;
 const ALPHA_MIN = 10; // pixels at or below this alpha are invisible noise
 const PAD = 0.03; // canvas padding on each side, as a fraction of canvas size
 
-// Row order matters only where art crosses rows: shelf-fungus sits directly above sleepy-tall.
-const ROWS = ["spotted-cap", "puffball", "cheerful-cluster", "shelf-fungus", "sleepy-tall"];
+// Row order matters only where art crosses rows: duskwing sits directly above moonveil.
+const ROWS = ["embercap", "hollowpuff", "hexlings", "duskwing", "moonveil"];
 const STAGES = ["0-spore.png", "1-bud.png", "2-young.png", "3-mature.png"];
 
 const W = CELL * STAGES.length;

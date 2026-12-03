@@ -86,7 +86,7 @@ Constants: `MAX_MUSHROOMS = 24`, `STACK_SIZE = 3`, `RESPAWN_COUNT = 5`, 3 goal k
 
 ### Content data (`lib/assets.ts`)
 
-- Species to visitor: Spotted Cap → Evil Pumpkin, Sleepy Tall → Little Ghost, Shelf Fungus → Bat, Cheerful Cluster → Spider, Puffball → Gravestone.
+- Species to visitor: Embercap → Evil Pumpkin, Moonveil → Little Ghost, Duskwing → Bat, Hexlings → Spider, Hollowpuff → Gravestone.
 - `REAL_FUNGI` pairs each species with a real mushroom (Fly Agaric, Amethyst Deceiver, Chicken of the Woods, Parrot Waxcap, Common Puffball): common and scientific name, one fact, a local 512×512 WebP photo, photographer, source URL and license.
 
 ### Persisted data
