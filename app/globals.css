@@ -1195,8 +1195,35 @@ img {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(var(--lavender), 0.35) transparent;
+}
+
+/* Chromium on Windows and macOS uses overlay scrollbars, which fade out shortly
+   after the gallery opens and take no space. A sized ::-webkit-scrollbar renders
+   a classic bar that stays visible and draggable. Chromium ignores these
+   pseudo-elements when scrollbar-width or scrollbar-color is set, so the standard
+   properties are kept for browsers without ::-webkit-scrollbar (Firefox). */
+.fungi-cards::-webkit-scrollbar {
+  height: 8px;
+}
+
+.fungi-cards::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fungi-cards::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: rgba(var(--lavender), 0.35);
+}
+
+.fungi-cards::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--lavender), 0.5);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .fungi-cards {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--lavender), 0.35) transparent;
+  }
 }
 
 .fungi-card {
