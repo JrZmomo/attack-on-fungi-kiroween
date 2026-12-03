@@ -291,7 +291,8 @@ img {
   position: absolute;
   top: 18px;
   left: 18px;
-  z-index: 3;
+  /* Above the Instructions overlay (z-index 10), so Mute still takes clicks there. */
+  z-index: 11;
 }
 
 /* Replay and menu: two quiet text buttons split by a hairline. */

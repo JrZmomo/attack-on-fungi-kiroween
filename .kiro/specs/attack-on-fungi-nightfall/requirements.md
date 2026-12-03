@@ -130,7 +130,7 @@ This document records the behavior that is implemented in the current code (`app
 
 1. WHEN the app opens THE SYSTEM SHALL try to play the looping background track at 25% volume, and IF the browser blocks autoplay THEN THE SYSTEM SHALL start it on the first pointer press or key press.
 2. THE SYSTEM SHALL keep the music playing without restarting across the Start, Instructions, game, Results and gallery views.
-3. WHEN the player presses the mute button on the Start Screen or game screen THE SYSTEM SHALL toggle muting without stopping playback.
+3. WHEN the player presses the mute button on the Start Screen or game screen, including while the Instructions overlay is shown, THE SYSTEM SHALL toggle muting without stopping playback.
 
 ### Requirement 11: Start Screen presentation
 
