@@ -384,10 +384,11 @@ function StartScreen({ muted, onToggleMute, onStart }: StartScreenProps) {
     const scene = sceneRef.current;
     if (!scene) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Read on every move, so turning reduced motion on while this screen is open stops the parallax.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
+      if (e.pointerType !== "mouse" || reduce.matches) return;
       const x = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
       const y = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
       cancelAnimationFrame(frame);
