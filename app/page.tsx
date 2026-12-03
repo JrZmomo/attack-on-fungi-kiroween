@@ -181,22 +181,13 @@ export default function Home() {
     audio.play().catch(() => {});
   }, []);
 
-  const stopMusic = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.pause();
-    audio.currentTime = 0;
-  }, []);
-
   // After victory, hold the finished garden on screen for a second before the results.
+  // The music keeps playing through the results and the gallery.
   useEffect(() => {
     if (!finished) return;
-    const id = window.setTimeout(() => {
-      stopMusic();
-      setScreen("results");
-    }, 1000);
+    const id = window.setTimeout(() => setScreen("results"), 1000);
     return () => window.clearTimeout(id);
-  }, [finished, stopMusic]);
+  }, [finished]);
 
   const toggleMute = () => {
     const next = !muted;
@@ -594,13 +585,18 @@ function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: Resul
 
 /** Field guide overlay pairing each cartoon species with the real mushroom that inspired it. */
 function FungiGuide({ onClose }: { onClose: () => void }) {
+  const [creditsOpen, setCreditsOpen] = useState(false);
+
+  // Escape closes the credits popover first, then the guide.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      if (creditsOpen) setCreditsOpen(false);
+      else onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, creditsOpen]);
 
   return (
     <div
@@ -635,19 +631,9 @@ function FungiGuide({ onClose }: { onClose: () => void }) {
                   </figure>
                   <figure>
                     <img className="fungi-photo" src={f.photo} alt={`${f.name} photograph`} loading="lazy" draggable={false} />
-                    <figcaption className="fungi-credit">
-                      <a href={f.source} target="_blank" rel="noopener noreferrer">
-                        {f.photographer}
-                      </a>{" "}
-                      ·{" "}
-                      <a href={f.licenseUrl} target="_blank" rel="noopener noreferrer">
-                        {f.license}
-                      </a>
-                    </figcaption>
+                    <figcaption className="fungi-label">{f.name}</figcaption>
                   </figure>
                 </div>
-                <p className="fungi-inspired">Inspired by</p>
-                <h3>{f.name}</h3>
                 <p className="fungi-latin">{f.scientific}</p>
                 <p className="fungi-fact">{f.fact}</p>
               </li>
@@ -655,10 +641,38 @@ function FungiGuide({ onClose }: { onClose: () => void }) {
           })}
         </ul>
 
-        <p className="guide-note">
-          Real fungi grow from spores through networks of mycelium. This game playfully simplifies their life cycle.
-        </p>
-        <p className="guide-source">Photos from Wikimedia Commons, cropped and resized.</p>
+        <div className="guide-source">
+          <button
+            className="guide-source-btn"
+            onClick={() => setCreditsOpen((o) => !o)}
+            aria-expanded={creditsOpen}
+            aria-controls="photo-credits"
+          >
+            Photos from Wikimedia Commons
+          </button>
+          {creditsOpen && (
+            <div id="photo-credits" className="photo-credits" role="region" aria-label="Photo credits">
+              <ul>
+                {SPECIES.map((s) => {
+                  const f = REAL_FUNGI[s];
+                  return (
+                    <li key={s}>
+                      {f.name}: {f.photographer},{" "}
+                      <a href={f.source} target="_blank" rel="noopener noreferrer">
+                        source
+                      </a>
+                      ,{" "}
+                      <a href={f.licenseUrl} target="_blank" rel="noopener noreferrer">
+                        {f.license}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p>All photos cropped and resized to 512×512 WebP.</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

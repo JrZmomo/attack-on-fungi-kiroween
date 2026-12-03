@@ -1245,35 +1245,8 @@ img {
   text-transform: uppercase;
 }
 
-.fungi-credit a {
-  white-space: nowrap;
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: rgba(var(--lavender), 0.35);
-  text-underline-offset: 2px;
-}
-
-.fungi-credit a:hover {
-  color: rgb(var(--lavender));
-}
-
-.fungi-inspired {
-  margin: 12px 0 0;
-  font-size: 0.78rem;
-  font-style: italic;
-  font-weight: 400;
-  color: rgb(var(--lavender));
-}
-
-.fungi-card h3 {
-  margin: 1px 0 0;
-  font-size: 1.14rem;
-  font-weight: 500;
-  color: var(--parchment);
-}
-
 .fungi-latin {
-  margin: 1px 0 0;
+  margin: 12px 0 0;
   font-size: 0.86rem;
   font-style: italic;
   font-weight: 400;
@@ -1288,20 +1261,73 @@ img {
   color: var(--parchment-dim);
 }
 
-.guide-note {
-  margin: 8px auto 0;
-  max-width: 460px;
-  font-size: 0.84rem;
-  font-style: italic;
-  font-weight: 400;
-  color: var(--parchment-dim);
+.guide-source {
+  position: relative;
+  margin: 6px 0 0;
 }
 
-.guide-source {
-  margin: 6px 0 0;
+.guide-source-btn {
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
   font-size: 0.68rem;
   font-weight: 400;
   color: rgba(235, 226, 203, 0.45);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--lavender), 0.25);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.guide-source-btn:hover,
+.guide-source-btn[aria-expanded="true"] {
+  color: rgb(var(--lavender));
+}
+
+.guide-source-btn:focus-visible {
+  outline: 1px solid rgba(var(--lavender), 0.6);
+  border-radius: 4px;
+}
+
+.photo-credits {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  width: min(440px, 86vw);
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--parchment-dim);
+  border: 1px solid rgba(var(--lavender), 0.18);
+  border-radius: 10px;
+  background: rgba(20, 14, 38, 0.97);
+  box-shadow: 0 12px 30px rgba(4, 2, 12, 0.6);
+}
+
+.photo-credits ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-credits p {
+  margin: 6px 0 0;
+  color: rgba(235, 226, 203, 0.5);
+}
+
+.photo-credits a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--lavender), 0.35);
+  text-underline-offset: 2px;
+}
+
+.photo-credits a:hover {
+  color: rgb(var(--lavender));
 }
 /* ================= Responsive ================= */
 
