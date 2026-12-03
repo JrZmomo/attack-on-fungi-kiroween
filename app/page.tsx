@@ -17,6 +17,24 @@ type Screen = "start" | "instructions" | "game" | "results";
 
 const BEST_KEY = "attack-on-fungi-nightfall:best-ms";
 
+/** Stored best time, or null when there is none or the browser blocks storage. */
+function readBest(): number | null {
+  try {
+    const stored = Number(window.localStorage.getItem(BEST_KEY));
+    return Number.isFinite(stored) && stored > 0 ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeBest(ms: number) {
+  try {
+    window.localStorage.setItem(BEST_KEY, String(Math.round(ms)));
+  } catch {
+    // Blocked or full storage: the best time lasts only for this page load.
+  }
+}
+
 function formatTime(ms: number): string {
   const totalTenths = Math.floor(ms / 100);
   const minutes = Math.floor(totalTenths / 600);
@@ -131,8 +149,7 @@ export default function Home() {
 
   // Load best time and warm the image cache once on the client.
   useEffect(() => {
-    const stored = Number(window.localStorage.getItem(BEST_KEY));
-    if (Number.isFinite(stored) && stored > 0) setBest(stored);
+    setBest(readBest());
     for (const src of ALL_IMAGE_SRCS) {
       const img = new Image();
       img.src = src;
@@ -255,11 +272,12 @@ export default function Home() {
     if (next.status !== "playing") {
       const time = performance.now() - startRef.current;
       setFinalTime(time);
-      const isBest = next.status === "won" && (best === null || time < best);
-      if (isBest) {
-        setBest(time);
-        window.localStorage.setItem(BEST_KEY, String(Math.round(time)));
-      }
+      // Another tab may have saved a faster time since this page loaded.
+      const saved = readBest();
+      const prev = saved !== null && (best === null || saved < best) ? saved : best;
+      const isBest = next.status === "won" && (prev === null || time < prev);
+      setBest(isBest ? time : prev);
+      if (isBest) writeBest(time);
       setNewBest(isBest);
     }
   };

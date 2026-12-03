@@ -57,7 +57,7 @@ The page measures the field with `measureField`, which mirrors the CSS `--m: min
 
 ### Page-level concerns (`app/page.tsx`)
 
-- **Timing:** `startRef` is set on BEGIN or Play Again. The final time is taken in the click handler when the status leaves `playing`. Best time is stored in `localStorage` under `attack-on-fungi-nightfall:best-ms`, only for wins.
+- **Timing:** `startRef` is set on BEGIN or Play Again. The final time is taken in the click handler when the status leaves `playing`. Best time is stored in `localStorage` under `attack-on-fungi-nightfall:best-ms`, only for wins. On a win the page reads the stored time again first, so a faster time saved by another tab is kept.
 - **Events:** each new summon gets a spot from `pickSpot` (random, below the 90px HUD band, away from earlier events). `motionVars` turns the spot into CSS variables for duration and negative delay, so the CSS bounce animations start at the spawn point. Bounds live in CSS container units so events stay on screen after a resize.
 - **Audio:** one `HTMLAudioElement` is created on mount (loop, volume 0.25). If `play()` is rejected, it retries on the first `pointerdown` or `keydown`. Screen changes never pause or rewind it. Mute sets `audio.muted`. The mute button appears on the Start and game screens.
 - **Preloading:** all mushroom stage sprites and event images are preloaded on mount.
@@ -138,7 +138,7 @@ These properties restate rules that `lib/game.ts` already implements, as describ
 - Field measurement returns `null` before layout; callers skip the action.
 - Sowing and spreading give up after a fixed number of attempts when no free spot exists.
 - Audio failures are swallowed; the game runs silently.
-- An invalid or missing stored best time is ignored.
+- An invalid or missing stored best time is ignored. When the browser blocks storage, reads and writes fail quietly and the best time lasts only for the page load.
 
 ## Testing Strategy
 

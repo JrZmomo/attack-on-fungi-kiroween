@@ -93,8 +93,9 @@ This document records the behavior that is implemented in the current code (`app
 
 1. THE SYSTEM SHALL measure the run time from BEGIN (or Play Again) to the click that ends the run.
 2. THE SYSTEM SHALL NOT show a timer during play.
-3. WHEN a run is won faster than the stored best time, or no best time exists, THE SYSTEM SHALL store the new best time in `localStorage` and mark it as new on the Results Screen.
+3. WHEN a run is won faster than the best time stored now (including one saved by another tab after the page loaded), or no best time exists, THE SYSTEM SHALL store the new best time in `localStorage` and mark it as new on the Results Screen.
 4. THE SYSTEM SHALL format times as `m:ss.t`.
+5. IF the browser blocks storage THEN THE SYSTEM SHALL still run, keeping the best time only for the current page load.
 
 ### Requirement 8: Results Screen
 
