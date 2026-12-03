@@ -30,14 +30,14 @@ flowchart LR
 ```mermaid
 stateDiagram-v2
   [*] --> start
-  start --> instructions: START (new game)
-  instructions --> game: BEGIN (timer starts)
+  start --> instructions: START (empty field)
+  instructions --> game: BEGIN (new game, timer starts)
   game --> results: win or loss, after 1 s
   results --> game: Play Again (new game, timer starts)
   results --> start: Main Menu
 ```
 
-`Home` holds `screen: "start" | "instructions" | "game" | "results"`. The Instructions overlay is rendered as a child of `GameScreen`, so the field is already measured and sown behind it.
+`Home` holds `screen: "start" | "instructions" | "game" | "results"`. The Instructions overlay is rendered as a child of `GameScreen` over an empty field (`emptyGame()`: no spores, no goals). BEGIN and Play Again both call `startRun`, which creates the game with `createGame()`, clears events, starts the timer and switches to the game screen. A ref guard makes repeated BEGIN presses start only one run.
 
 ## Game state (`lib/game.ts`)
 
@@ -60,7 +60,8 @@ Constants: `MAX_MUSHROOMS = 24`, `STACK_SIZE = 3`, `RESPAWN_COUNT = 5`, 3 goal k
 All functions return new state objects. `clickMushroom` returns the same object when nothing changes, so the page can skip updates.
 
 - `createGame()`: empty field, random goals.
-- `reseed(state, field)`: sows 5 spores when the field is empty and the run is playing. The page calls it from an effect on the Instructions and game screens, which covers both the opening spores and later refills.
+- `emptyGame()`: no mushrooms and no goals. Shown behind the Instructions overlay before a run starts.
+- `reseed(state, field)`: sows 5 spores when the field is empty and the run is playing. The page calls it from an effect on the game screen, which covers both the opening spores after BEGIN or Play Again and later refills.
 - `clickMushroom(state, id, field)`: grows a mushroom one stage, or calls `collect` at stage 3.
 - `collect`: appends to the stack, clears a matching newest pair into a summon, then sets `lost` if the stack has 3 items, else `won` if all goals are met. Only while still playing does it call `spread`.
 - `spread`: tries the 8 directions in random order at 1–1.35 × the mushroom size from the parent, placing 1–4 spores on free spots.

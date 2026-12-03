@@ -24,8 +24,8 @@ This document records the behavior that is implemented in the current code (`app
 #### Acceptance Criteria
 
 1. WHEN the app opens THE SYSTEM SHALL show the Start Screen with the "Attack on Fungi" title, the "Nightfall" subtitle and a START button.
-2. WHEN the player presses START THE SYSTEM SHALL create a new run and show the Instructions overlay above the game screen.
-3. WHEN the player presses BEGIN on the Instructions overlay THE SYSTEM SHALL start the run timer and enable play.
+2. WHEN the player presses START THE SYSTEM SHALL show the Instructions overlay above an empty game field, without sowing spores or picking goals.
+3. WHEN the player presses BEGIN on the Instructions overlay THE SYSTEM SHALL start a new run: pick the goals, sow the opening spores, start the run timer and enable play. Repeated BEGIN presses SHALL start only one run.
 4. WHEN a run is won or lost THE SYSTEM SHALL keep the finished field on screen for 1 second and then show the Results Screen.
 5. WHEN the player presses Play Again THE SYSTEM SHALL start a new run directly, without the Instructions overlay.
 6. WHEN the player presses Main Menu THE SYSTEM SHALL return to the Start Screen.
@@ -36,7 +36,7 @@ This document records the behavior that is implemented in the current code (`app
 
 #### Acceptance Criteria
 
-1. WHEN a run's field is first shown THE SYSTEM SHALL sow 5 spores of random species at random free spots on the field.
+1. WHEN a run starts (BEGIN or Play Again) THE SYSTEM SHALL sow 5 spores of random species at random free spots on the field.
 2. WHEN the player clicks a mushroom below stage 3 THE SYSTEM SHALL advance it one stage.
 3. THE SYSTEM SHALL keep every mushroom inside the field and at least 0.85 × the mushroom size away from every other mushroom.
 4. THE SYSTEM SHALL allow at most 24 mushrooms on the field at once.
@@ -146,7 +146,7 @@ This document records the behavior that is implemented in the current code (`app
 #### Acceptance Criteria
 
 1. THE SYSTEM SHALL show the rules inside the smoke frame artwork over a translucent purple panel, in two groups: how to play (growth, spreading and collecting) and the objective (pairs, goals and the 3-slot limit).
-2. THE SYSTEM SHALL vertically center the text and the BEGIN button inside the frame, and focus BEGIN when the overlay opens.
+2. THE SYSTEM SHALL left-align the rules so both groups share one left edge, vertically center the text and the BEGIN button inside the frame, and focus BEGIN when the overlay opens.
 
 ### Requirement 13: Layout and accessibility
 

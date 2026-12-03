@@ -59,11 +59,15 @@ npx vercel --prod
 
 ## Credits
 
-- Music: "The Field Of Dreams" by Paulius Jurgelevičius, released into the public domain.
+- Game artwork: the 20 mushroom growth-stage sprites, the Halloween event illustrations, the game backgrounds, the start-screen parallax layers, the bat and the instruction frame were created with ChatGPT's AI image generation tools under the author's creative direction for Nightfall.
+  - The mushroom and event sprites are pre-existing artwork. They were assembled for this project into an asset pack (`attack-on-fungi-nightfall-25-assets.zip`), which is not a third-party or commercial pack, and re-centred with `scripts/normalize-sprites.mjs` (no pixels redrawn).
+  - The artwork is not covered by the MIT License. No separate license is stated for it here.
+- Music: "The Field Of Dreams" by pauliuw (Paulius Jurgelevičius), from [OpenGameArt](https://opengameart.org/content/the-field-of-dreams), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - Real mushroom photos in the results screen's "Meet the Fungi" gallery (`public/images/real-fungi/`), from Wikimedia Commons, cropped and resized to 512×512 WebP:
   - Fly Agaric: Bernard Spragg, [source](https://commons.wikimedia.org/wiki/File:Fly_Agaric.(Amanita_muscaria)_(48201673922).jpg), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
   - Amethyst Deceiver: Lucian Clanet, [source](https://commons.wikimedia.org/wiki/File:Laccaria_amethystina_01.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
   - Chicken of the Woods: Peter Stevens, [source](https://commons.wikimedia.org/wiki/File:Laetiporus_sulphureus_(7978650977).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
   - Parrot Waxcap: Daniel Seth Jackson, [source](https://commons.wikimedia.org/wiki/File:Gliophorus_psittacinus_164215993.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
   - Common Puffball: Holger Krisp, [source](https://commons.wikimedia.org/wiki/File:Lycoperdon-perlatum.jpg), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
-- Code: MIT License (see `LICENSE`).
+- Fonts: [Fraunces](https://fonts.google.com/specimen/Fraunces) by Undercase Type, Phaedra Charles and Flavia Zimbardi, and [Fleur De Leah](https://fonts.google.com/specimen/Fleur+De+Leah) by Robert Leuschke, both under the [SIL Open Font License 1.1](https://openfontlicense.org/). They are loaded at build time with `next/font/google` and are not stored in this repository.
+- Code: MIT License (see `LICENSE`). It covers the source code only, not the artwork, photos, music or fonts listed above.
