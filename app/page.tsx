@@ -56,19 +56,30 @@ interface PlacedEvent extends Spot {
   motion: React.CSSProperties;
 }
 
-/** Event sprite size and the area its centre may occupy. Matches `--ev` and the roam keyframes in globals.css. */
-function eventBounds() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
+/** Event sprite size and the area its centre may occupy in the game screen's box. Matches `--ev` and the roam keyframes in globals.css. */
+function eventBounds(screen: DOMRect) {
+  const w = screen.width;
+  const h = screen.height;
   const size = Math.min(Math.max(80, Math.min(w, h) * 0.15), 170);
   const half = size / 2;
   // The top 90px is kept clear for the HUD.
   return { w, h, size, half, minX: half, maxX: w - half, minY: Math.max(90, half), maxY: h - half };
 }
 
-/** Pick a random on-screen spot for a Halloween event, away from earlier events. */
-function pickSpot(taken: Spot[]): Spot {
-  const { w, h, size, half, minY, maxY } = eventBounds();
+type Bounds = ReturnType<typeof eventBounds>;
+
+/** Where each visitor is right now (they roam away from their spawn spot), as a percentage of the screen. */
+function currentSpots(screen: HTMLElement): Spot[] {
+  const s = screen.getBoundingClientRect();
+  return Array.from(screen.querySelectorAll(".events .roam-y"), (el) => {
+    const r = el.getBoundingClientRect();
+    return { x: ((r.left + r.width / 2 - s.left) / s.width) * 100, y: ((r.top + r.height / 2 - s.top) / s.height) * 100 };
+  });
+}
+
+/** Pick a random on-screen spot for a Halloween event, away from the other events. */
+function pickSpot(taken: Spot[], b: Bounds): Spot {
+  const { w, h, size, half, minY, maxY } = b;
   let spot: Spot = { x: 50, y: 50 };
   for (let attempt = 0; attempt < 60; attempt++) {
     const px = half + Math.random() * (w - size);
@@ -111,8 +122,7 @@ function bounce(pos: number, min: number, max: number, speed: number) {
  * units), so they stay on screen if the window is resized; only speed and phase come from here.
  * Bouncing a 45° diagonal off a wall turns it 90° inward, which gives the ghost its wander.
  */
-function motionVars(species: Species, spot: Spot): React.CSSProperties {
-  const b = eventBounds();
+function motionVars(species: Species, spot: Spot, b: Bounds): React.CSSProperties {
   const px = (spot.x / 100) * b.w;
   const py = (spot.y / 100) * b.h;
   const vars: Record<string, string> = { "--sx": String(spot.x), "--sy": String(spot.y) };
@@ -274,11 +284,15 @@ export default function Home() {
     setGame(next);
 
     const fresh = next.summons.slice(game.summons.length);
-    if (fresh.length > 0) {
+    const screenEl = fieldRef.current?.parentElement;
+    if (fresh.length > 0 && screenEl) {
+      const b = eventBounds(screenEl.getBoundingClientRect());
+      const taken = currentSpots(screenEl);
       const spots = { ...eventSpots };
       for (const summon of fresh) {
-        const spot = pickSpot(Object.values(spots));
-        spots[summon.id] = { ...spot, motion: motionVars(summon.species, spot) };
+        const spot = pickSpot(taken, b);
+        taken.push(spot);
+        spots[summon.id] = { ...spot, motion: motionVars(summon.species, spot, b) };
       }
       setEventSpots(spots);
     }

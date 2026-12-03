@@ -769,8 +769,9 @@ img {
 }
 /* Halloween events: large decorations at random screen spots, purely visual. */
 .events {
-  /* Event size; keep in sync with eventBounds() in page.tsx. */
-  --ev: clamp(80px, 15vmin, 170px);
+  /* Event size; keep in sync with eventBounds() in page.tsx. Container units, like
+     the roam keyframes, so it matches the screen box the page measures. */
+  --ev: clamp(80px, 15cqmin, 170px);
   --half: calc(var(--ev) / 2);
   position: absolute;
   inset: 0;

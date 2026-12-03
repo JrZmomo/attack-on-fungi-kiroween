@@ -82,7 +82,7 @@ This document records the behavior that is implemented in the current code (`app
 
 #### Acceptance Criteria
 
-1. WHEN a visitor is summoned THE SYSTEM SHALL show it at a random on-screen spot below the top 90px, away from earlier visitors, with a smoke puff at the spawn spot.
+1. WHEN a visitor is summoned THE SYSTEM SHALL show it at a random on-screen spot below the top 90px, away from where the other visitors are at that moment, with a smoke puff at the spawn spot.
 2. THE SYSTEM SHALL animate visitors by kind: the bat roams horizontally, the spider moves vertically, the ghost wanders diagonally, the pumpkin glows with a flickering candle and the gravestone releases smoke.
 3. THE SYSTEM SHALL keep roaming visitors on screen and ignore pointer input on them.
 
