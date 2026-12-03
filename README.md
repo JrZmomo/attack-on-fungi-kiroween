@@ -1,6 +1,6 @@
 # Attack on Fungi: Nightfall
 
-*Conquer the garden before dawn.*
+*Grow mushrooms. Match pairs. Bring the garden to life after dark.*
 
 A single-player Halloween browser game. Grow mushrooms across a night garden, collect them in matching pairs, and summon the Halloween visitors you need as fast as you can.
 
