@@ -38,10 +38,11 @@ This document records the behavior that is implemented in the current code (`app
 
 1. WHEN a run starts (BEGIN or Play Again) THE SYSTEM SHALL sow 5 spores of random species at random free spots on the field.
 2. WHEN the player clicks a mushroom below stage 3 THE SYSTEM SHALL advance it one stage.
-3. THE SYSTEM SHALL keep every mushroom inside the field and at least 0.85 × the mushroom size away from every other mushroom.
+3. THE SYSTEM SHALL keep every mushroom inside the field and at least 0.85 × the mushroom size away from every other mushroom, and WHEN the field is resized THE SYSTEM SHALL move each mushroom that no longer fits to the nearest free spot, if one exists.
 4. THE SYSTEM SHALL allow at most 24 mushrooms on the field at once.
 5. IF the field becomes empty while the run is still playing THEN THE SYSTEM SHALL sow 5 new spores.
 6. THE SYSTEM SHALL draw mushrooms lower on the field in front of mushrooms higher on the field.
+7. THE SYSTEM SHALL keep the field at least one mushroom size tall, so a run can start on very short screens.
 
 ### Requirement 3: Collecting and spreading
 
@@ -81,7 +82,7 @@ This document records the behavior that is implemented in the current code (`app
 
 #### Acceptance Criteria
 
-1. WHEN a visitor is summoned THE SYSTEM SHALL show it at a random on-screen spot below the top 90px, away from earlier visitors, with a smoke puff at the spawn spot.
+1. WHEN a visitor is summoned THE SYSTEM SHALL show it at a random on-screen spot below the top 90px, away from where the other visitors are at that moment, with a smoke puff at the spawn spot.
 2. THE SYSTEM SHALL animate visitors by kind: the bat roams horizontally, the spider moves vertically, the ghost wanders diagonally, the pumpkin glows with a flickering candle and the gravestone releases smoke.
 3. THE SYSTEM SHALL keep roaming visitors on screen and ignore pointer input on them.
 
@@ -93,8 +94,9 @@ This document records the behavior that is implemented in the current code (`app
 
 1. THE SYSTEM SHALL measure the run time from BEGIN (or Play Again) to the click that ends the run.
 2. THE SYSTEM SHALL NOT show a timer during play.
-3. WHEN a run is won faster than the stored best time, or no best time exists, THE SYSTEM SHALL store the new best time in `localStorage` and mark it as new on the Results Screen.
+3. WHEN a run is won faster than the best time stored now (including one saved by another tab after the page loaded), or no best time exists, THE SYSTEM SHALL store the new best time in `localStorage` and mark it as new on the Results Screen.
 4. THE SYSTEM SHALL format times as `m:ss.t`.
+5. IF the browser blocks storage THEN THE SYSTEM SHALL still run, keeping the best time only for the current page load.
 
 ### Requirement 8: Results Screen
 
@@ -118,6 +120,7 @@ This document records the behavior that is implemented in the current code (`app
 3. THE SYSTEM SHALL show "Photos from Wikimedia Commons" at the bottom, and WHEN it is pressed THE SYSTEM SHALL toggle a popover listing each photo's photographer, source link, license link and the modification note.
 4. WHEN the player presses Escape THE SYSTEM SHALL close the credits popover if open, otherwise close the dialog.
 5. WHEN the player clicks outside the dialog or presses Close THE SYSTEM SHALL close it and return focus to the "Meet the Fungi" button.
+6. WHILE the dialog is open THE SYSTEM SHALL keep keyboard focus away from the Results Screen behind it.
 
 ### Requirement 10: Background music
 
@@ -127,7 +130,7 @@ This document records the behavior that is implemented in the current code (`app
 
 1. WHEN the app opens THE SYSTEM SHALL try to play the looping background track at 25% volume, and IF the browser blocks autoplay THEN THE SYSTEM SHALL start it on the first pointer press or key press.
 2. THE SYSTEM SHALL keep the music playing without restarting across the Start, Instructions, game, Results and gallery views.
-3. WHEN the player presses the mute button on the Start Screen or game screen THE SYSTEM SHALL toggle muting without stopping playback.
+3. WHEN the player presses the mute button on the Start Screen or game screen, including while the Instructions overlay is shown, THE SYSTEM SHALL toggle muting without stopping playback.
 
 ### Requirement 11: Start Screen presentation
 

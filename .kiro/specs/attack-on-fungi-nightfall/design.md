@@ -47,22 +47,23 @@ All functions return new state objects. `clickMushroom` returns the same object 
 
 - `createGame()`: empty field, random goals.
 - `emptyGame()`: no mushrooms and no goals. Shown behind the Instructions overlay before a run starts.
-- `reseed(state, field)`: sows 5 spores when the field is empty and the run is playing. The page calls it from an effect on the game screen, which covers both the opening spores after BEGIN or Play Again and later refills.
+- `reseed(state, field)`: sows 5 spores when the field is empty and the run is playing. The page calls it from an effect on the game screen, which covers both the opening spores after BEGIN or Play Again and later refills. When random spots box out the rest of a batch, it tries again up to 20 times and keeps the fullest batch.
 - `clickMushroom(state, id, field)`: grows a mushroom one stage, or calls `collect` at stage 3.
 - `collect`: appends to the stack, clears a matching newest pair into a summon, then sets `lost` if the stack has 3 items, else `won` if all goals are met. Only while still playing does it call `spread`.
 - `spread`: tries the 8 directions in random order at 1–1.35 × the mushroom size from the parent, placing 1–4 spores on free spots.
-- `isFree`: keeps the sprite inside the field and at least 0.85 × size from other mushrooms. Positions are fractions, so the layout survives resizes. Pixel sizes are used only for spacing.
+- `relayout(state, field)`: after the field is resized, moves each mushroom that is outside the field or too close to an earlier one to the nearest free spot, searched in widening rings of 16 directions. A mushroom stays put when no spot is free. The page calls it from a `ResizeObserver` on the field during play.
+- `isFree`: keeps the sprite inside the field and at least 0.85 × size from other mushrooms. Positions are fractions, so they scale with the field, and `relayout` restores the spacing a resize breaks. Pixel sizes are used only for spacing.
 
-The page measures the field with `measureField`, which mirrors the CSS `--m: min(15.5cqh, 26cqw)` mushroom size.
+The page measures the field with `measureField`, which mirrors the CSS `--m: min(15.5cqh, 26cqw)` mushroom size. The field sits between the goals and the stack; on screens too short for both insets, its top moves up so the field stays one mushroom tall.
 
 ### Page-level concerns (`app/page.tsx`)
 
-- **Timing:** `startRef` is set on BEGIN or Play Again. The final time is taken in the click handler when the status leaves `playing`. Best time is stored in `localStorage` under `attack-on-fungi-nightfall:best-ms`, only for wins.
-- **Events:** each new summon gets a spot from `pickSpot` (random, below the 90px HUD band, away from earlier events). `motionVars` turns the spot into CSS variables for duration and negative delay, so the CSS bounce animations start at the spawn point. Bounds live in CSS container units so events stay on screen after a resize.
-- **Audio:** one `HTMLAudioElement` is created on mount (loop, volume 0.25). If `play()` is rejected, it retries on the first `pointerdown` or `keydown`. Screen changes never pause or rewind it. Mute sets `audio.muted`. The mute button appears on the Start and game screens.
+- **Timing:** `startRef` is set on BEGIN or Play Again. The final time is taken in the click handler when the status leaves `playing`. Best time is stored in `localStorage` under `attack-on-fungi-nightfall:best-ms`, only for wins. On a win the page reads the stored time again first, so a faster time saved by another tab is kept.
+- **Events:** each new summon gets a spot from `pickSpot` (random, below the 90px HUD band, away from where the other visitors are at that moment, read from the DOM because they roam). `eventBounds` measures the game screen, the box the CSS container units use, so the sprite size matches `--ev`. `motionVars` turns the spot into CSS variables for duration and negative delay, so the CSS bounce animations start at the spawn point. Bounds live in CSS container units so events stay on screen after a resize.
+- **Audio:** one `HTMLAudioElement` is created on mount (loop, volume 0.25). If `play()` is rejected, it retries on the first `pointerdown` or `keydown`. Screen changes never pause or rewind it. Mute sets `audio.muted`. The mute button appears on the Start and game screens, above the Instructions overlay.
 - **Preloading:** all mushroom stage sprites and event images are preloaded on mount.
-- **Start Screen parallax:** a `pointermove` listener writes `--mx` and `--my` (−1 to 1) via `requestAnimationFrame`. Each layer's CSS `--depth` (6, 12, 22px) sets its shift. The listener is only attached for hover-capable fine pointers without reduced motion.
-- **Gallery:** `FungiGuide` is a modal dialog. Escape closes the credits popover first, then the dialog. Clicking the backdrop closes it, and focus returns to the entry button.
+- **Start Screen parallax:** a `pointermove` listener writes `--mx` and `--my` (−1 to 1) via `requestAnimationFrame`. Each layer's CSS `--depth` (6, 12, 22px) sets its shift. The listener is only attached for hover-capable fine pointers, and it ignores moves while reduced motion is requested, so turning the setting on stops the parallax at once.
+- **Gallery:** `FungiGuide` is a modal dialog. Escape closes the credits popover first, then the dialog. Clicking the backdrop closes it, and focus returns to the entry button. While it is open the results behind it are `inert`, so Tab cannot reach the buttons behind it.
 
 ## Data Models
 
@@ -138,7 +139,7 @@ These properties restate rules that `lib/game.ts` already implements, as describ
 - Field measurement returns `null` before layout; callers skip the action.
 - Sowing and spreading give up after a fixed number of attempts when no free spot exists.
 - Audio failures are swallowed; the game runs silently.
-- An invalid or missing stored best time is ignored.
+- An invalid or missing stored best time is ignored. When the browser blocks storage, reads and writes fail quietly and the best time lasts only for the page load.
 
 ## Testing Strategy
 

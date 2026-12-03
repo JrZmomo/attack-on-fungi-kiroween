@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ALL_IMAGE_SRCS, EVENTS, MUSIC_SRC, REAL_FUNGI, SPECIES, mushroomSrc, type Species } from "@/lib/assets";
 import {
   STACK_SIZE,
   clickMushroom,
   createGame,
   emptyGame,
+  relayout,
   reseed,
   summonCounts,
   type Field,
@@ -16,6 +18,24 @@ import {
 type Screen = "start" | "instructions" | "game" | "results";
 
 const BEST_KEY = "attack-on-fungi-nightfall:best-ms";
+
+/** Stored best time, or null when there is none or the browser blocks storage. */
+function readBest(): number | null {
+  try {
+    const stored = Number(window.localStorage.getItem(BEST_KEY));
+    return Number.isFinite(stored) && stored > 0 ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeBest(ms: number) {
+  try {
+    window.localStorage.setItem(BEST_KEY, String(Math.round(ms)));
+  } catch {
+    // Blocked or full storage: the best time lasts only for this page load.
+  }
+}
 
 function formatTime(ms: number): string {
   const totalTenths = Math.floor(ms / 100);
@@ -36,19 +56,30 @@ interface PlacedEvent extends Spot {
   motion: React.CSSProperties;
 }
 
-/** Event sprite size and the area its centre may occupy. Matches `--ev` and the roam keyframes in globals.css. */
-function eventBounds() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
+/** Event sprite size and the area its centre may occupy in the game screen's box. Matches `--ev` and the roam keyframes in globals.css. */
+function eventBounds(screen: DOMRect) {
+  const w = screen.width;
+  const h = screen.height;
   const size = Math.min(Math.max(80, Math.min(w, h) * 0.15), 170);
   const half = size / 2;
   // The top 90px is kept clear for the HUD.
   return { w, h, size, half, minX: half, maxX: w - half, minY: Math.max(90, half), maxY: h - half };
 }
 
-/** Pick a random on-screen spot for a Halloween event, away from earlier events. */
-function pickSpot(taken: Spot[]): Spot {
-  const { w, h, size, half, minY, maxY } = eventBounds();
+type Bounds = ReturnType<typeof eventBounds>;
+
+/** Where each visitor is right now (they roam away from their spawn spot), as a percentage of the screen. */
+function currentSpots(screen: HTMLElement): Spot[] {
+  const s = screen.getBoundingClientRect();
+  return Array.from(screen.querySelectorAll(".events .roam-y"), (el) => {
+    const r = el.getBoundingClientRect();
+    return { x: ((r.left + r.width / 2 - s.left) / s.width) * 100, y: ((r.top + r.height / 2 - s.top) / s.height) * 100 };
+  });
+}
+
+/** Pick a random on-screen spot for a Halloween event, away from the other events. */
+function pickSpot(taken: Spot[], b: Bounds): Spot {
+  const { w, h, size, half, minY, maxY } = b;
   let spot: Spot = { x: 50, y: 50 };
   for (let attempt = 0; attempt < 60; attempt++) {
     const px = half + Math.random() * (w - size);
@@ -91,8 +122,7 @@ function bounce(pos: number, min: number, max: number, speed: number) {
  * units), so they stay on screen if the window is resized; only speed and phase come from here.
  * Bouncing a 45° diagonal off a wall turns it 90° inward, which gives the ghost its wander.
  */
-function motionVars(species: Species, spot: Spot): React.CSSProperties {
-  const b = eventBounds();
+function motionVars(species: Species, spot: Spot, b: Bounds): React.CSSProperties {
   const px = (spot.x / 100) * b.w;
   const py = (spot.y / 100) * b.h;
   const vars: Record<string, string> = { "--sx": String(spot.x), "--sy": String(spot.y) };
@@ -131,8 +161,7 @@ export default function Home() {
 
   // Load best time and warm the image cache once on the client.
   useEffect(() => {
-    const stored = Number(window.localStorage.getItem(BEST_KEY));
-    if (Number.isFinite(stored) && stored > 0) setBest(stored);
+    setBest(readBest());
     for (const src of ALL_IMAGE_SRCS) {
       const img = new Image();
       img.src = src;
@@ -146,6 +175,18 @@ export default function Home() {
     const field = measureField(fieldRef.current);
     if (field) setGame((g) => reseed(g, field));
   }, [screen, game]);
+
+  // A resize or rotation changes the spacing of mushrooms placed as fractions; move apart any that now overlap.
+  useEffect(() => {
+    const el = fieldRef.current;
+    if (screen !== "game" || !el) return;
+    const observer = new ResizeObserver(() => {
+      const field = measureField(el);
+      if (field) setGame((g) => relayout(g, field));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [screen]);
 
   // Start music as soon as the app opens. Browsers usually block audio until the
   // first user interaction, so fall back to starting on the first tap or key press.
@@ -243,11 +284,15 @@ export default function Home() {
     setGame(next);
 
     const fresh = next.summons.slice(game.summons.length);
-    if (fresh.length > 0) {
+    const screenEl = fieldRef.current?.parentElement;
+    if (fresh.length > 0 && screenEl) {
+      const b = eventBounds(screenEl.getBoundingClientRect());
+      const taken = currentSpots(screenEl);
       const spots = { ...eventSpots };
       for (const summon of fresh) {
-        const spot = pickSpot(Object.values(spots));
-        spots[summon.id] = { ...spot, motion: motionVars(summon.species, spot) };
+        const spot = pickSpot(taken, b);
+        taken.push(spot);
+        spots[summon.id] = { ...spot, motion: motionVars(summon.species, spot, b) };
       }
       setEventSpots(spots);
     }
@@ -255,11 +300,12 @@ export default function Home() {
     if (next.status !== "playing") {
       const time = performance.now() - startRef.current;
       setFinalTime(time);
-      const isBest = next.status === "won" && (best === null || time < best);
-      if (isBest) {
-        setBest(time);
-        window.localStorage.setItem(BEST_KEY, String(Math.round(time)));
-      }
+      // Another tab may have saved a faster time since this page loaded.
+      const saved = readBest();
+      const prev = saved !== null && (best === null || saved < best) ? saved : best;
+      const isBest = next.status === "won" && (prev === null || time < prev);
+      setBest(isBest ? time : prev);
+      if (isBest) writeBest(time);
       setNewBest(isBest);
     }
   };
@@ -338,10 +384,11 @@ function StartScreen({ muted, onToggleMute, onStart }: StartScreenProps) {
     const scene = sceneRef.current;
     if (!scene) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Read on every move, so turning reduced motion on while this screen is open stops the parallax.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
+      if (e.pointerType !== "mouse" || reduce.matches) return;
       const x = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
       const y = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
       cancelAnimationFrame(frame);
@@ -539,13 +586,15 @@ function Results({ game, time, best, newBest, onPlayAgain, onBackToMenu }: Resul
   const guideBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const closeGuide = useCallback(() => {
-    setGuideOpen(false);
+    // Lift `inert` off the results first; an inert button cannot take focus.
+    flushSync(() => setGuideOpen(false));
     guideBtnRef.current?.focus();
   }, []);
 
   return (
     <section className="screen results">
-      <div className="summary">
+      {/* Inert while the gallery is open, so Tab cannot reach the buttons behind the modal. */}
+      <div className="summary" inert={guideOpen}>
         <h2 className="conquered">{won ? "The Garden Has Been Conquered" : "The Night Has Claimed the Garden"}</h2>
         <div className="flourish" aria-hidden="true">
           <span />

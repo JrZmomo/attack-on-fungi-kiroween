@@ -291,7 +291,8 @@ img {
   position: absolute;
   top: 18px;
   left: 18px;
-  z-index: 3;
+  /* Above the Instructions overlay (z-index 10), so Mute still takes clicks there. */
+  z-index: 11;
 }
 
 /* Replay and menu: two quiet text buttons split by a hairline. */
@@ -641,7 +642,9 @@ img {
   z-index: 1;
   left: 5%;
   right: 5%;
-  top: calc(124px + var(--m));
+  /* On very short screens the two insets would leave no field, and the run could
+     not start; the top then gives way so the field keeps one sprite height. */
+  top: min(calc(124px + var(--m)), calc(100cqh - max(16px, 3cqh) - var(--slot) - 8px - var(--m)));
   bottom: calc(max(16px, 3cqh) + var(--slot) + 8px);
 }
 
@@ -766,8 +769,9 @@ img {
 }
 /* Halloween events: large decorations at random screen spots, purely visual. */
 .events {
-  /* Event size; keep in sync with eventBounds() in page.tsx. */
-  --ev: clamp(80px, 15vmin, 170px);
+  /* Event size; keep in sync with eventBounds() in page.tsx. Container units, like
+     the roam keyframes, so it matches the screen box the page measures. */
+  --ev: clamp(80px, 15cqmin, 170px);
   --half: calc(var(--ev) / 2);
   position: absolute;
   inset: 0;
