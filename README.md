@@ -45,6 +45,8 @@ lib/assets.ts     Mushroom and event asset paths
 public/assets/    Mushroom and event artwork
 public/audio/     Background music
 scripts/normalize-sprites.mjs  One-off script that re-centres the mushroom PNGs from the asset pack
+.kiro/specs/      Kiro spec: requirements, design and task history
+.kiro/steering/   Kiro steering: tech stack, gameplay conventions, visual design
 ```
 
 ## Deployment
