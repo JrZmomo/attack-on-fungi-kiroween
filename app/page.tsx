@@ -8,6 +8,7 @@ import {
   clickMushroom,
   createGame,
   emptyGame,
+  relayout,
   reseed,
   summonCounts,
   type Field,
@@ -164,6 +165,18 @@ export default function Home() {
     const field = measureField(fieldRef.current);
     if (field) setGame((g) => reseed(g, field));
   }, [screen, game]);
+
+  // A resize or rotation changes the spacing of mushrooms placed as fractions; move apart any that now overlap.
+  useEffect(() => {
+    const el = fieldRef.current;
+    if (screen !== "game" || !el) return;
+    const observer = new ResizeObserver(() => {
+      const field = measureField(el);
+      if (field) setGame((g) => relayout(g, field));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [screen]);
 
   // Start music as soon as the app opens. Browsers usually block audio until the
   // first user interaction, so fall back to starting on the first tap or key press.

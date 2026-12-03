@@ -116,6 +116,36 @@ export function reseed(state: GameState, f: Field): GameState {
   return best;
 }
 
+/**
+ * Positions are fractions of the field, so a resize changes their spacing in px.
+ * Move each mushroom that no longer fits to the nearest free spot (it stays put if
+ * there is none). Returns the same object when every mushroom still fits.
+ */
+export function relayout(state: GameState, f: Field): GameState {
+  const placed: Mushroom[] = [];
+  let moved = false;
+  for (const m of state.mushrooms) {
+    const spot = isFree(m.x, m.y, placed, f) ? null : nearestFree(m, placed, f);
+    placed.push(spot ? { ...m, ...spot } : m);
+    if (spot) moved = true;
+  }
+  return moved ? { ...state, mushrooms: placed } : state;
+}
+
+/** Closest free spot around `m`, searched in widening rings of 16 directions. */
+function nearestFree(m: Mushroom, others: Mushroom[], f: Field): { x: number; y: number } | null {
+  for (let ring = 1; ring <= 40; ring++) {
+    const dist = f.size * 0.25 * ring;
+    for (let k = 0; k < 16; k++) {
+      const angle = (k * Math.PI) / 8;
+      const x = m.x + (Math.cos(angle) * dist) / f.w;
+      const y = m.y + (Math.sin(angle) * dist) / f.h;
+      if (isFree(x, y, others, f)) return { x, y };
+    }
+  }
+  return null;
+}
+
 /** Drop 1-4 spores on free spots around `parent`, one per direction (8 directions). */
 function spread(state: GameState, parent: Mushroom, f: Field): GameState {
   const mushrooms = state.mushrooms.slice();

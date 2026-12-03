@@ -38,7 +38,7 @@ This document records the behavior that is implemented in the current code (`app
 
 1. WHEN a run starts (BEGIN or Play Again) THE SYSTEM SHALL sow 5 spores of random species at random free spots on the field.
 2. WHEN the player clicks a mushroom below stage 3 THE SYSTEM SHALL advance it one stage.
-3. THE SYSTEM SHALL keep every mushroom inside the field and at least 0.85 × the mushroom size away from every other mushroom.
+3. THE SYSTEM SHALL keep every mushroom inside the field and at least 0.85 × the mushroom size away from every other mushroom, and WHEN the field is resized THE SYSTEM SHALL move each mushroom that no longer fits to the nearest free spot, if one exists.
 4. THE SYSTEM SHALL allow at most 24 mushrooms on the field at once.
 5. IF the field becomes empty while the run is still playing THEN THE SYSTEM SHALL sow 5 new spores.
 6. THE SYSTEM SHALL draw mushrooms lower on the field in front of mushrooms higher on the field.

@@ -51,7 +51,8 @@ All functions return new state objects. `clickMushroom` returns the same object 
 - `clickMushroom(state, id, field)`: grows a mushroom one stage, or calls `collect` at stage 3.
 - `collect`: appends to the stack, clears a matching newest pair into a summon, then sets `lost` if the stack has 3 items, else `won` if all goals are met. Only while still playing does it call `spread`.
 - `spread`: tries the 8 directions in random order at 1–1.35 × the mushroom size from the parent, placing 1–4 spores on free spots.
-- `isFree`: keeps the sprite inside the field and at least 0.85 × size from other mushrooms. Positions are fractions, so the layout survives resizes. Pixel sizes are used only for spacing.
+- `relayout(state, field)`: after the field is resized, moves each mushroom that is outside the field or too close to an earlier one to the nearest free spot, searched in widening rings of 16 directions. A mushroom stays put when no spot is free. The page calls it from a `ResizeObserver` on the field during play.
+- `isFree`: keeps the sprite inside the field and at least 0.85 × size from other mushrooms. Positions are fractions, so they scale with the field, and `relayout` restores the spacing a resize breaks. Pixel sizes are used only for spacing.
 
 The page measures the field with `measureField`, which mirrors the CSS `--m: min(15.5cqh, 26cqw)` mushroom size. The field sits between the goals and the stack; on screens too short for both insets, its top moves up so the field stays one mushroom tall.
 
