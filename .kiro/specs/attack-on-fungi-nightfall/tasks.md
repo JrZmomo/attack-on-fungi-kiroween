@@ -1,6 +1,10 @@
 # Implementation Plan
 
+## Overview
+
 This plan was written after implementation to record how the game was built. Each task below is already done and maps to commits in the Git history. The work happened as iterative agent chat requests in Kiro IDE, not by running these tasks from the spec.
+
+## Tasks
 
 - [x] 1. Project setup and game core
   - Create the Next.js App Router project with TypeScript, the MIT license and the README (commits `2e2ace7`, `d0f2af0`)
@@ -42,3 +46,26 @@ This plan was written after implementation to record how the game was built. Eac
   - Keep music playing through results and the gallery (`195de3b`)
   - Two-group instructions text centered in the frame (`02674d1`)
   - _Requirements: 10.2, 10.3, 11.3, 12.1, 12.2_
+
+## Notes
+
+- All tasks are complete. No task is optional and none has a property-based test, because the project has no test runner.
+- The commit hashes are the real commits that delivered each task. Some commits span more than one task, for example `d0f2af0` and `195de3b`.
+- Later changes are not listed as tasks here: `6f839b2` (BEGIN-based start, left-aligned instructions) is covered by the `instructions-screen-improvements` spec, and `d0af1ca` fixed the gallery scrollbar.
+- The dependency graph lists the tasks in the order their work landed in Git, one per wave. It records history rather than planned dependencies, and nothing is left to execute.
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1"] },
+    { "id": 1, "tasks": ["2"] },
+    { "id": 2, "tasks": ["3"] },
+    { "id": 3, "tasks": ["4"] },
+    { "id": 4, "tasks": ["5"] },
+    { "id": 5, "tasks": ["6"] },
+    { "id": 6, "tasks": ["7"] }
+  ]
+}
+```
